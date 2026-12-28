@@ -1,0 +1,8 @@
+[package]
+name = "htrs"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+oxc_parser = "0.165.1"
+
