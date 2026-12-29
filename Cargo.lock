@@ -12,20 +12,14 @@ checksum = "683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923"
 name = "amx"
 version = "0.1.0"
 dependencies = [
- "oxc_parser",
+ "oxc_lexer",
 ]
 
 [[package]]
-name = "autocfg"
-version = "1.5.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
-
-[[package]]
 name = "bitflags"
-version = "2.13.2"
+version = "2.13.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
+checksum = "3b5a669bcc736fea33ebf6dd91582933f8a3a409fec6b08e0a36d401736a86a6"
 
 [[package]]
 name = "bytecount"
@@ -60,6 +54,12 @@ dependencies = [
  "static_assertions",
  "zmij",
 ]
+
+[[package]]
+name = "constcat"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "136d3e02915a2cea4d74caa8681e2d44b1c3254bdbf17d11d41d587ff858832c"
 
 [[package]]
 name = "cow-utils"
@@ -206,34 +206,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "610a5acd306ec67f907abe5567859a3c693fb9886eb1f012ab8f2a47bef3db51"
 
 [[package]]
-name = "num-bigint"
-version = "0.5.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "93e7820bc0a80a0238e650327316f929ba18d5be054b647490a3a6a339f3e7c0"
-dependencies = [
- "num-integer",
- "num-traits",
-]
-
-[[package]]
-name = "num-integer"
-version = "0.1.47"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7ce2d95d4b3734dc35aa2f45e1aa22cd416814592a4f9d9205e11affd5b8e10b"
-dependencies = [
- "num-traits",
-]
-
-[[package]]
-name = "num-traits"
-version = "0.2.19"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
-dependencies = [
- "autocfg",
-]
-
-[[package]]
 name = "oxc_allocator"
 version = "0.165.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -276,18 +248,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "oxc_ast_visit"
-version = "0.165.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a0a36bccc1fa4f11b9fc7fdad105cae394b324b46e2b8af2b93a5e60535f7bef"
-dependencies = [
- "oxc_allocator",
- "oxc_ast",
- "oxc_span",
- "oxc_syntax",
-]
-
-[[package]]
 name = "oxc_data_structures"
 version = "0.165.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -312,25 +272,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "oxc_ecmascript"
-version = "0.165.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f8735e5c77e60a5b55158453af045dd25d2dc34b99d7116913029bddfce305cd"
-dependencies = [
- "itoa",
- "memchr",
- "num-bigint",
- "num-traits",
- "oxc_ast",
- "oxc_ast_visit",
- "oxc_data_structures",
- "oxc_span",
- "oxc_str",
- "oxc_syntax",
- "zmij_ecma",
-]
-
-[[package]]
 name = "oxc_estree"
 version = "0.165.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -347,29 +288,19 @@ dependencies = [
 ]
 
 [[package]]
-name = "oxc_parser"
+name = "oxc_lexer"
 version = "0.165.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a197f0152ea474a0b918719563cc5fffb78382608580265dbde059da2fdb6a48"
+checksum = "01b82cddefe98dca4f3aea18f973b1b782ca49499a18a3440d9b4bda3824b659"
 dependencies = [
- "bitflags",
- "cow-utils",
+ "constcat",
  "memchr",
- "num-bigint",
- "num-traits",
- "oxc_allocator",
  "oxc_ast",
- "oxc_ast_visit",
  "oxc_data_structures",
- "oxc_diagnostics",
- "oxc_ecmascript",
- "oxc_regular_expression",
+ "oxc_simd",
  "oxc_span",
- "oxc_str",
  "oxc_syntax",
  "rustc-hash",
- "seq-macro",
- "simdutf8",
 ]
 
 [[package]]
@@ -388,6 +319,27 @@ dependencies = [
  "phf",
  "rustc-hash",
  "unicode-id-start",
+]
+
+[[package]]
+name = "oxc_simd"
+version = "0.165.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "935204505015dbdfa69bb1cb12a22bebeac494868da2c58fc709f6b79d982f57"
+dependencies = [
+ "oxc_data_structures",
+ "oxc_simd_macros",
+]
+
+[[package]]
+name = "oxc_simd_macros"
+version = "0.165.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7ee10155e7be68de472f4e614cdfc4ac27355fa0a0fbbac23015cf8be1c77d26"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -527,12 +479,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 
 [[package]]
-name = "seq-macro"
-version = "0.3.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1bc711410fbe7399f390ca1c3b60ad0f53f80e95c5eb935e52268a0e2cd49acc"
-
-[[package]]
 name = "serde"
 version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -561,12 +507,6 @@ dependencies = [
  "quote",
  "syn 3.0.12",
 ]
-
-[[package]]
-name = "simdutf8"
-version = "0.1.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e3a9fe34e3e7a50316060351f37187a3f546bce95496156754b601a5fa71b76e"
 
 [[package]]
 name = "siphasher"

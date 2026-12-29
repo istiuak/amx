@@ -1,12 +1,18 @@
-use crate::lexer::Lexer;
-
-mod lexer;
-
+mod find;
+use find::BlockFinder;
 fn main() {
-    let source = String::from("#:");
+    let source = r#"
 
-    let mut lexer = Lexer::new(source);
-    let tokens = lexer.from(0);
+    let string = " #: :# "
 
-    println!("{:?}", tokens)
+    // Test #:
+    const data = #:
+        <span></span>
+    :#
+    
+    "#;
+
+    let finder = BlockFinder::new(source);
+    let outcome = finder.find(0);
+    println!("{:?}", outcome)
 }
