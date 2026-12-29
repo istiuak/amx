@@ -1,18 +1,11 @@
-mod find;
-use find::BlockFinder;
+mod finder;
+mod lexer;
 fn main() {
     let source = r#"
-
-    let string = " #: :# "
-
-    // Test #:
-    const data = #:
-        <span></span>
-    :#
-    
+1.5
     "#;
 
-    let finder = BlockFinder::new(source);
-    let outcome = finder.find(0);
-    println!("{:?}", outcome)
+    let finder = finder::Finder::new(source);
+    finder.log_tokens();
+    let outcome = finder.find_block_start(0);
 }
