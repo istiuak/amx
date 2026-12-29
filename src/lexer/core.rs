@@ -1,11 +1,23 @@
 use super::token::Token;
+use std::mem::take;
 
 #[derive(PartialEq, Eq)]
 pub(crate) enum State {
     BlockStart,
-    BlockEnd,
     TextStatic,
     TextExpr,
+    OpeningTag,
+    ClosingTag,
+    Declaration,
+    Tag,
+    InTag,
+    Attribute,
+    AttributeValueStatic,
+    AttributeValueExpr,
+    TagEnd,
+    SelfClosing,
+    Unknown,
+    BlockEnd,
     Complete,
 }
 
@@ -37,16 +49,27 @@ impl Lexer {
         self.tokens.clear();
         self.state = State::BlockStart;
 
-        while self.inbound() && self.state != State::Complete {
+        while self.inbound() {
             match self.state {
                 State::BlockStart => self.block_start(),
-                State::BlockEnd => self.block_end(),
                 State::TextStatic => self.text_static(),
                 State::TextExpr => self.state = State::Complete,
+                State::OpeningTag => self.opening_tag(),
+                State::ClosingTag => self.closing_tag(),
+                State::Declaration => self.declaration(),
+                State::Tag => self.tag(),
+                State::InTag => self.in_tag(),
+                State::Attribute => self.attribute(),
+                State::AttributeValueStatic => self.attribute_value_static(),
+                State::AttributeValueExpr => self.state = State::Complete,
+                State::TagEnd => self.tag_end(),
+                State::SelfClosing => self.self_closing(),
+                State::Unknown => self.unknown(),
+                State::BlockEnd => self.block_end(),
                 State::Complete => break,
             }
         }
 
-        std::mem::take(&mut self.tokens)
+        take(&mut self.tokens)
     }
 }

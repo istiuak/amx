@@ -1,6 +1,20 @@
 #[derive(Debug)]
 pub enum TokenKind {
     BlockStart,
+    TextStatic,
+    TextExpr,
+    OpeningTagStart,
+    ClosingTagStart,
+    DeclarationStart,
+    TagName,
+    AttributeName,
+    Space,
+    Equals,
+    AttributeValueStatic,
+    AttributeValueExpr,
+    TagEnd,
+    SelfClosing,
+    Unknown,
     BlockEnd,
 }
 

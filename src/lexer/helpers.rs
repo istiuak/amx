@@ -30,4 +30,8 @@ impl Lexer {
             .map(Chars::from_byte)
             .unwrap_or(Chars::Null)
     }
+
+    pub(crate) fn has_content(&self) -> bool {
+        self.track < self.cursor
+    }
 }
