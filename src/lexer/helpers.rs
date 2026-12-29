@@ -18,7 +18,7 @@ impl Lexer {
         self.track = self.cursor;
     }
 
-    pub(crate) fn peek(&mut self, offset: isize) -> Chars {
+    pub(crate) fn peek(&self, offset: isize) -> Chars {
         let Some(idx) = self.cursor.checked_add_signed(offset) else {
             return Chars::Null;
         };
