@@ -1,5 +1,10 @@
-use crate::types::{Block, Fragment, Meta, NodeKind, Root, Span};
 use lexer::Token;
+
+use crate::{
+    ast::{AstBlockNode, AstFragmentNode, AstNodeKind, AstRootNode, AstTagNode},
+    common::{Meta, Span},
+    remidation::Remidation,
+};
 
 pub(crate) enum InsertMode {
     BlockStart,
@@ -19,7 +24,9 @@ pub struct Parser<'a> {
     pub(crate) track: usize,
     pub(crate) cursor: usize,
     pub(crate) mode: InsertMode,
-    pub(crate) root: Root,
+    pub(crate) root: AstRootNode,
+    pub(crate) stack: Vec<AstTagNode>,
+    pub(crate) remidations: Vec<Remidation>,
 }
 
 impl<'a> Parser<'a> {
@@ -31,9 +38,9 @@ impl<'a> Parser<'a> {
             track: 0,
             cursor: 0,
             mode: InsertMode::BlockStart,
-            root: Root {
-                block_start: Block {
-                    kind: NodeKind::BlockStart,
+            root: AstRootNode {
+                block_start: AstBlockNode {
+                    kind: AstNodeKind::BlockStart,
                     defer: true,
                     meta: Meta {
                         offset: 0,
@@ -43,8 +50,8 @@ impl<'a> Parser<'a> {
                     span: Span { start: 0, end: 0 },
                 },
 
-                block_end: Block {
-                    kind: NodeKind::BlockEnd,
+                block_end: AstBlockNode {
+                    kind: AstNodeKind::BlockEnd,
                     defer: true,
                     meta: Meta {
                         offset: 0,
@@ -53,24 +60,38 @@ impl<'a> Parser<'a> {
                     },
                     span: Span { start: 0, end: 0 },
                 },
-                fragment: Fragment {},
+                fragment: AstFragmentNode {
+                    defer: true,
+                    kind: AstNodeKind::Fragment,
+                    span: Span { start: 0, end: 0 },
+                    meta: Meta {
+                        offset: 0,
+                        length: 0,
+                        content: String::from(""),
+                    },
+                    children: vec![],
+                },
             },
+            stack: vec![],
+            remidations: vec![],
         }
     }
 
-    pub fn generate_tree(&mut self) {
+    pub fn generate_tree(mut self) -> (AstRootNode, Vec<Remidation>) {
         while self.inbound() {
             match self.mode {
                 InsertMode::BlockStart => self.block_start(),
-                InsertMode::TextStatic => todo!(),
-                InsertMode::TextExpr => todo!(),
+                InsertMode::TextStatic => self.text_static(),
+                InsertMode::TextExpr => self.text_expr(),
                 InsertMode::Declaration => todo!(),
                 InsertMode::OpenTag => todo!(),
                 InsertMode::CloseTag => todo!(),
                 InsertMode::Unknown => todo!(),
-                InsertMode::BlockEnd => todo!(),
+                InsertMode::BlockEnd => self.block_end(),
                 InsertMode::Complete => break,
             }
         }
+
+        (self.root, self.remidations)
     }
 }

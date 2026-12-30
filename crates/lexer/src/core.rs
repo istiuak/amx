@@ -46,7 +46,7 @@ impl<'a> Lexer<'a> {
         }
     }
 
-    pub fn from(&'a mut self, position: usize) -> Vec<Token<'a>> {
+    pub fn from(mut self, position: usize) -> Vec<Token<'a>> {
         self.cursor = position;
         self.track = position;
         self.tokens.clear();
@@ -73,6 +73,6 @@ impl<'a> Lexer<'a> {
             }
         }
 
-        take(&mut self.tokens)
+        self.tokens
     }
 }

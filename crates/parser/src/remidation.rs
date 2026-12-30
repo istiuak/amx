@@ -1,0 +1,18 @@
+pub enum DiagnosticCode {
+    MissingCloseParen,
+}
+
+pub enum RepairCode {
+    InsertCloseParen,
+}
+
+pub struct Remidation {
+    pub repair_code: RepairCode,
+    pub diagnostic_code: DiagnosticCode,
+    pub message: String,
+    pub offset: usize,
+    pub original_length: usize,
+    pub original: String,
+    pub replacement: String,
+    pub replacement_length: usize,
+}

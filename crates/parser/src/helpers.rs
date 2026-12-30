@@ -1,5 +1,7 @@
+use crate::ast::AstChildNode;
+use crate::common::{Meta, Span};
 use crate::core::{InsertMode, Parser};
-use crate::types::{Meta, Span};
+use crate::remidation::Remidation;
 use lexer::{Token, TokenKind};
 
 impl<'a> Parser<'a> {
@@ -73,5 +75,16 @@ impl<'a> Parser<'a> {
             },
             None => self.mode = InsertMode::Complete,
         }
+    }
+
+    pub(crate) fn append_child(&mut self, node: AstChildNode) {
+        match self.stack.last_mut() {
+            Some(parent) => parent.children.push(node),
+            None => self.root.fragment.children.push(node),
+        }
+    }
+
+    pub(crate) fn append_remidation(&mut self, remidation: Remidation) {
+        self.remidations.push(remidation);
     }
 }
