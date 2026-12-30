@@ -1,7 +1,13 @@
+[workspace]
+members = ["crates/finder", "crates/lexer", "crates/parser"]
+resolver = "3"
+
 [package]
 name = "amx"
 version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-oxc_lexer = "0.165.1"
+finder = { path = "crates/finder" }
+lexer = { path = "crates/lexer" }
+parser = { path = "crates/parser" }

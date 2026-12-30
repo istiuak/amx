@@ -1,5 +1,6 @@
-use super::core::Finder;
+use crate::core::Finder;
 use oxc_lexer::TokenKind;
+
 impl<'a> Finder<'a> {
     fn is_hash(&self, idx: usize) -> bool {
         let kinds = self.tokens.kinds();

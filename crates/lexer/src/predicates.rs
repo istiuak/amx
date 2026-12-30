@@ -1,5 +1,5 @@
-use super::chars::Chars;
-use super::core::Lexer;
+use crate::chars::Chars;
+use crate::core::Lexer;
 
 impl<'a> Lexer<'a> {
     pub(crate) fn is_block_start(&self) -> bool {
@@ -71,7 +71,7 @@ impl<'a> Lexer<'a> {
         self.peek(0) == Chars::CloseParen
     }
 
-    fn is_name_start(code: Chars) -> bool {
+    pub(crate) fn is_name_start(code: Chars) -> bool {
         (code >= Chars::LowerA && code <= Chars::LowerZ)
             || (code >= Chars::UpperA && code <= Chars::UpperZ)
             || code == Chars::Underscore

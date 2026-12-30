@@ -1,6 +1,6 @@
-use super::Lexer;
-use super::chars::Chars;
-use super::token::{Token, TokenKind};
+use crate::chars::Chars;
+use crate::core::Lexer;
+use crate::token::{Token, TokenKind};
 
 impl<'a> Lexer<'a> {
     pub(crate) fn inbound(&self) -> bool {

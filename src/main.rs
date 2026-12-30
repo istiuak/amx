@@ -1,8 +1,6 @@
-mod finder;
-mod lexer;
-
 use finder::Finder;
 use lexer::Lexer;
+use parser::Parser;
 fn main() {
     let source = r#"
      

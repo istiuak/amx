@@ -1,6 +1,5 @@
-use super::Lexer;
-use super::core::State;
-use super::token::TokenKind;
+use crate::core::{Lexer, State};
+use crate::token::TokenKind;
 
 impl<'a> Lexer<'a> {
     pub(crate) fn block_start(&mut self) {

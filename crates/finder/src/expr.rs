@@ -1,6 +1,5 @@
 use oxc_lexer::TokenKind;
-
-use super::core::Finder;
+use crate::core::Finder;
 
 impl<'a> Finder<'a> {
     pub fn find_expr_end(&self, start: u32) -> u32 {

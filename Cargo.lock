@@ -12,7 +12,9 @@ checksum = "683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923"
 name = "amx"
 version = "0.1.0"
 dependencies = [
- "oxc_lexer",
+ "finder",
+ "lexer",
+ "parser",
 ]
 
 [[package]]
@@ -83,6 +85,13 @@ name = "fastrand"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
+
+[[package]]
+name = "finder"
+version = "0.1.0"
+dependencies = [
+ "oxc_lexer",
+]
 
 [[package]]
 name = "hashbrown"
@@ -186,6 +195,13 @@ name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
+
+[[package]]
+name = "lexer"
+version = "0.1.0"
+dependencies = [
+ "finder",
+]
 
 [[package]]
 name = "litemap"
@@ -386,6 +402,13 @@ dependencies = [
  "phf",
  "unicode-id-start",
  "zmij_ecma",
+]
+
+[[package]]
+name = "parser"
+version = "0.1.0"
+dependencies = [
+ "lexer",
 ]
 
 [[package]]

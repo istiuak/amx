@@ -1,5 +1,5 @@
-use super::token::Token;
-use crate::finder::Finder;
+use crate::token::Token;
+use finder::Finder;
 use std::mem::take;
 
 #[derive(PartialEq, Eq)]
