@@ -1,4 +1,4 @@
-use crate::chars::Chars;
+use crate::char::Char;
 use crate::core::Lexer;
 use crate::token::{Token, TokenKind};
 
@@ -18,17 +18,16 @@ impl<'a> Lexer<'a> {
         self.track = self.cursor;
     }
 
-    pub(crate) fn peek(&self, offset: isize) -> Chars {
+    pub(crate) fn peek(&self, offset: isize) -> u8 {
         let Some(idx) = self.cursor.checked_add_signed(offset) else {
-            return Chars::Null;
+            return Char::NULL;
         };
 
-        self.source
-            .as_bytes()
-            .get(idx)
-            .copied()
-            .map(Chars::from_byte)
-            .unwrap_or(Chars::Null)
+        let Some(&byte) = self.source.as_bytes().get(idx) else {
+            return Char::NULL;
+        };
+
+        byte
     }
 
     pub(crate) fn has_content(&self) -> bool {

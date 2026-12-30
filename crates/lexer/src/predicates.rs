@@ -1,80 +1,77 @@
-use crate::chars::Chars;
-use crate::core::Lexer;
+use crate::{char::Char, core::Lexer};
 
 impl<'a> Lexer<'a> {
     pub(crate) fn is_block_start(&self) -> bool {
-        self.peek(0) == Chars::Hash && self.peek(1) == Chars::Colon
+        self.peek(0) == Char::HASH && self.peek(1) == Char::COLON
     }
 
     pub(crate) fn is_block_end(&self) -> bool {
-        self.peek(0) == Chars::Colon && self.peek(1) == Chars::Hash
+        self.peek(0) == Char::COLON && self.peek(1) == Char::HASH
     }
 
     pub(crate) fn is_opening_tag_start(&self) -> bool {
-        self.peek(0) == Chars::LessThan && Self::is_name_start(self.peek(1))
+        self.peek(0) == Char::LESS_THAN && Self::is_name_start(self.peek(1))
     }
 
     pub(crate) fn is_declaration_start(&self) -> bool {
-        self.peek(0) == Chars::LessThan
-            && self.peek(1) == Chars::ExclamationMark
+        self.peek(0) == Char::LESS_THAN
+            && self.peek(1) == Char::EXCLAMATION_MARK
             && Self::is_name_start(self.peek(2))
     }
 
     pub(crate) fn is_closing_tag_start(&self) -> bool {
-        self.peek(0) == Chars::LessThan
-            && self.peek(1) == Chars::Slash
+        self.peek(0) == Char::LESS_THAN
+            && self.peek(1) == Char::SLASH
             && Self::is_name_start(self.peek(2))
     }
 
     pub(crate) fn is_tag_end(&self) -> bool {
-        self.peek(0) == Chars::GreaterThan
+        self.peek(0) == Char::GREATER_THAN
     }
 
     pub(crate) fn is_self_closing(&self) -> bool {
-        self.peek(0) == Chars::Slash && self.peek(1) == Chars::GreaterThan
+        self.peek(0) == Char::SLASH && self.peek(1) == Char::GREATER_THAN
     }
 
     pub(crate) fn is_identifier(&self) -> bool {
         let code = self.peek(0);
 
         Self::is_name_start(code)
-            || code == Chars::Minus
-            || code == Chars::Dot
-            || (code >= Chars::Digit0 && code <= Chars::Digit9)
+            || code.is_ascii_digit()
+            || code == Char::MINUS
+            || code == Char::DOT
     }
 
     pub(crate) fn is_space(&self) -> bool {
         let code = self.peek(0);
 
-        code == Chars::Space
-            || code == Chars::Tab
-            || code == Chars::VerticalTab
-            || code == Chars::LineFeed
-            || code == Chars::FormFeed
-            || code == Chars::CarriageReturn
+        code == Char::SPACE
+            || code == Char::TAB
+            || code == Char::LINE_FEED
+            || code == Char::VERTICAL_TAB
+            || code == Char::FORM_FEED
+            || code == Char::CARRIAGE_RETURN
     }
 
     pub(crate) fn is_equals(&self) -> bool {
-        self.peek(0) == Chars::Equals
+        self.peek(0) == Char::EQUALS
     }
 
     pub(crate) fn is_quote(&self) -> bool {
         let code = self.peek(0);
-        code == Chars::DoubleQuote || code == Chars::SingleQuote
+
+        code == Char::DOUBLE_QUOTE || code == Char::SINGLE_QUOTE
     }
 
     pub(crate) fn is_expr_start(&self) -> bool {
-        self.peek(0) == Chars::OpenParen
+        self.peek(0) == Char::OPEN_PAREN
     }
 
     pub(crate) fn is_expr_end(&self) -> bool {
-        self.peek(0) == Chars::CloseParen
+        self.peek(0) == Char::CLOSE_PAREN
     }
 
-    pub(crate) fn is_name_start(code: Chars) -> bool {
-        (code >= Chars::LowerA && code <= Chars::LowerZ)
-            || (code >= Chars::UpperA && code <= Chars::UpperZ)
-            || code == Chars::Underscore
-            || code == Chars::Dollar
+    pub(crate) fn is_name_start(code: u8) -> bool {
+        code.is_ascii_alphabetic() || code == Char::UNDERSCORE || code == Char::DOLLAR
     }
 }
