@@ -1,7 +1,7 @@
 use super::chars::Chars;
 use super::core::Lexer;
 
-impl Lexer {
+impl<'a> Lexer<'a> {
     pub(crate) fn is_block_start(&self) -> bool {
         self.peek(0) == Chars::Hash && self.peek(1) == Chars::Colon
     }
@@ -11,32 +11,19 @@ impl Lexer {
     }
 
     pub(crate) fn is_opening_tag_start(&self) -> bool {
-        let code = self.peek(1);
-        self.peek(0) == Chars::LessThan
-            && ((code >= Chars::LowerA && code <= Chars::LowerZ)
-                || (code >= Chars::UpperA && code <= Chars::UpperA)
-                || code == Chars::Underscore
-                || code == Chars::Dollar)
+        self.peek(0) == Chars::LessThan && Self::is_name_start(self.peek(1))
     }
 
     pub(crate) fn is_declaration_start(&self) -> bool {
-        let code = self.peek(2);
         self.peek(0) == Chars::LessThan
             && self.peek(1) == Chars::ExclamationMark
-            && ((code >= Chars::LowerA && code <= Chars::LowerZ)
-                || (code >= Chars::UpperA && code <= Chars::UpperA)
-                || code == Chars::Underscore
-                || code == Chars::Dollar)
+            && Self::is_name_start(self.peek(2))
     }
 
     pub(crate) fn is_closing_tag_start(&self) -> bool {
-        let code = self.peek(2);
         self.peek(0) == Chars::LessThan
             && self.peek(1) == Chars::Slash
-            && ((code >= Chars::LowerA && code <= Chars::LowerZ)
-                || (code >= Chars::UpperA && code <= Chars::UpperA)
-                || code == Chars::Underscore
-                || code == Chars::Dollar)
+            && Self::is_name_start(self.peek(2))
     }
 
     pub(crate) fn is_tag_end(&self) -> bool {
@@ -49,13 +36,11 @@ impl Lexer {
 
     pub(crate) fn is_identifier(&self) -> bool {
         let code = self.peek(0);
-        (code >= Chars::LowerA && code <= Chars::LowerZ)
-            || (code >= Chars::UpperA && code <= Chars::UpperA)
-            || code == Chars::Underscore
+
+        Self::is_name_start(code)
             || code == Chars::Minus
             || code == Chars::Dot
             || (code >= Chars::Digit0 && code <= Chars::Digit9)
-            || code == Chars::Dollar
     }
 
     pub(crate) fn is_space(&self) -> bool {
@@ -81,7 +66,15 @@ impl Lexer {
     pub(crate) fn is_expr_start(&self) -> bool {
         self.peek(0) == Chars::OpenParen
     }
+
     pub(crate) fn is_expr_end(&self) -> bool {
         self.peek(0) == Chars::CloseParen
+    }
+
+    fn is_name_start(code: Chars) -> bool {
+        (code >= Chars::LowerA && code <= Chars::LowerZ)
+            || (code >= Chars::UpperA && code <= Chars::UpperZ)
+            || code == Chars::Underscore
+            || code == Chars::Dollar
     }
 }

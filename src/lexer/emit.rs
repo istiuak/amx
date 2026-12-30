@@ -2,11 +2,11 @@ use super::Lexer;
 use super::core::State;
 use super::token::TokenKind;
 
-impl Lexer {
+impl<'a> Lexer<'a> {
     pub(crate) fn block_start(&mut self) {
         self.advance(2);
         self.emit(TokenKind::BlockStart);
-        self.state = State::Complete
+        self.state = State::TextStatic;
     }
 
     pub(crate) fn text_static(&mut self) {
@@ -41,6 +41,19 @@ impl Lexer {
 
         if self.has_content() {
             self.emit(TokenKind::TextStatic);
+        }
+    }
+
+    pub(crate) fn text_expr(&mut self) {
+        let start = u32::try_from(self.cursor).expect("Failed to Cast Cursor To usize");
+        let outcome = self.finder.find_expr_end(start);
+        let end = usize::try_from(outcome).expect("Failed to Cast Cursor To usize");
+        self.cursor = end;
+        self.emit(TokenKind::TextExpr);
+        if self.cursor < self.length {
+            self.state = State::TextStatic;
+        } else {
+            self.state = State::Complete;
         }
     }
 
@@ -150,6 +163,19 @@ impl Lexer {
 
         self.emit(TokenKind::AttributeValueStatic);
         self.state = State::Complete;
+    }
+
+    pub(crate) fn attribute_value_expr(&mut self) {
+        let start = u32::try_from(self.cursor).expect("Failed to Cast Cursor To usize");
+        let outcome = self.finder.find_expr_end(start);
+        let end = usize::try_from(outcome).expect("Failed to Cast Cursor To usize");
+        self.cursor = end;
+        self.emit(TokenKind::AttributeValueExpr);
+        if self.cursor < self.length {
+            self.state = State::InTag;
+        } else {
+            self.state = State::Complete;
+        }
     }
 
     pub(crate) fn tag_end(&mut self) {

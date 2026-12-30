@@ -20,7 +20,7 @@ impl<'a> Finder<'a> {
         let start = usize::try_from(spans[idx].start).expect("Failed to Convert Span Start");
         let end = usize::try_from(spans[idx].end).expect("Failed to Convert Span End");
 
-        kinds[idx] == TokenKind::Invalid
+        kinds[idx] == TokenKind::Colon
             && start + 1 == end
             && self.source.get(start..end) == Some(":")
     }

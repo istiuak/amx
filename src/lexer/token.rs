@@ -19,15 +19,15 @@ pub enum TokenKind {
 }
 
 #[derive(Debug)]
-pub struct Token {
+pub struct Token<'a> {
     pub kind: TokenKind,
     pub start: usize,
     pub end: usize,
-    pub content: String,
+    pub content: &'a str,
 }
 
-impl Token {
-    pub fn new(kind: TokenKind, start: usize, end: usize, content: String) -> Token {
+impl<'a> Token<'a> {
+    pub fn new(kind: TokenKind, start: usize, end: usize, content: &'a str) -> Token {
         return Token {
             kind,
             start,

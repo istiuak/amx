@@ -1,11 +1,26 @@
 mod finder;
 mod lexer;
+
+use finder::Finder;
+use lexer::Lexer;
 fn main() {
     let source = r#"
-1.5
+     
+
+     #:
+     <!Render .for=(const user in users)>
+     <span>test</span>
+      :#
+    
     "#;
 
-    let finder = finder::Finder::new(source);
-    finder.log_tokens();
-    let outcome = finder.find_block_start(0);
+    let finder = Finder::new(source);
+    let position = finder.find_block_start(0);
+
+    if let Some(position) = position {
+        let start = usize::try_from(position).expect("failed To Cast");
+        let mut lexer = Lexer::new(source, finder);
+        let tokens = lexer.from(start);
+        println!("{:?}", tokens)
+    }
 }

@@ -2,7 +2,7 @@ use super::Lexer;
 use super::chars::Chars;
 use super::token::{Token, TokenKind};
 
-impl Lexer {
+impl<'a> Lexer<'a> {
     pub(crate) fn inbound(&self) -> bool {
         self.cursor < self.length
     }
@@ -12,7 +12,7 @@ impl Lexer {
     }
 
     pub(crate) fn emit(&mut self, kind: TokenKind) {
-        let content = self.source[self.track..self.cursor].to_string();
+        let content = &self.source[self.track..self.cursor];
         let tok = Token::new(kind, self.track, self.cursor, content);
         self.tokens.push(tok);
         self.track = self.cursor;
