@@ -1,5 +1,6 @@
 use crate::common::{Meta, Span};
 
+#[derive(Debug)]
 pub enum CstNodeKind {
     DeclarationStart,
     TagName,
@@ -13,6 +14,7 @@ pub enum CstNodeKind {
     SelfClosing,
 }
 
+#[derive(Debug)]
 pub struct CstBaseNode {
     pub kind: CstNodeKind,
     pub span: Span,

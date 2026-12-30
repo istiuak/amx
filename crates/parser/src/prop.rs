@@ -1,5 +1,6 @@
 use crate::common::{Meta, Span};
 
+#[derive(Debug)]
 pub enum PropKind {
     FlagAttribute,
     ValueAttribute,
@@ -7,6 +8,8 @@ pub enum PropKind {
     ValueDirective,
 }
 
+
+#[derive(Debug)]
 pub struct Prop {
     pub kind: PropKind,
     pub span: Span,

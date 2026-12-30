@@ -2,12 +2,8 @@ use finder::Finder;
 use lexer::Lexer;
 use parser::Parser;
 fn main() {
-    let source = r#"
-     
-
-     #:
-     <!Render .for=(const user in users)>
-     <span>test</span>
+    let source = r#"#:
+        Test (text)
       :#
     
     "#;
@@ -19,6 +15,9 @@ fn main() {
         let start = usize::try_from(position).expect("failed To Cast");
         let mut lexer = Lexer::new(source, finder);
         let tokens = lexer.from(start);
-        println!("{:?}", tokens)
+
+        let parser = Parser::new(tokens);
+        let (root, remidations) = parser.generate_tree();
+        println!("{:?}", root)
     }
 }

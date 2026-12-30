@@ -1,9 +1,10 @@
 use crate::{
+    common::{Meta, Span},
     cst::CstBaseNode,
     prop::Prop,
-    common::{Meta, Span},
 };
 
+#[derive(Debug)]
 pub enum AstNodeKind {
     Root,
     BlockStart,
@@ -15,12 +16,14 @@ pub enum AstNodeKind {
     Tag,
 }
 
+#[derive(Debug)]
 pub struct AstBaseNode {
     pub kind: AstNodeKind,
     pub span: Span,
     pub meta: Meta,
 }
 
+#[derive(Debug)]
 pub struct AstDeclarationNode {
     pub kind: AstNodeKind,
     pub name: String,
@@ -30,6 +33,7 @@ pub struct AstDeclarationNode {
     pub cst: Vec<CstBaseNode>,
 }
 
+#[derive(Debug)]
 pub struct AstTagNode {
     pub kind: AstNodeKind,
     pub name: String,
@@ -43,6 +47,7 @@ pub struct AstTagNode {
     pub children: Vec<AstChildNode>,
 }
 
+#[derive(Debug)]
 pub enum AstChildNode {
     TextStatic(AstBaseNode),
     TextExpr(AstBaseNode),
@@ -50,6 +55,7 @@ pub enum AstChildNode {
     Tag(AstTagNode),
 }
 
+#[derive(Debug)]
 pub struct AstFragmentNode {
     pub defer: bool,
     pub kind: AstNodeKind,
@@ -58,12 +64,15 @@ pub struct AstFragmentNode {
     pub children: Vec<AstChildNode>,
 }
 
+#[derive(Debug)]
 pub struct AstBlockNode {
     pub defer: bool,
     pub kind: AstNodeKind,
     pub meta: Meta,
     pub span: Span,
 }
+
+#[derive(Debug)]
 pub struct AstRootNode {
     pub block_start: AstBlockNode,
     pub block_end: AstBlockNode,
