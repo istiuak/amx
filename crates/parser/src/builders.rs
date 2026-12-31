@@ -1,8 +1,8 @@
-use lexer::TokenKind;
 use crate::{
     AstBaseNode, AstBlockNode, AstChildNode, AstDeclarationNode, AstNodeKind, AstTagNode,
     CstNodeKind, InsertMode, Parser,
 };
+use lexer::TokenKind;
 
 impl Parser {
     pub(crate) fn block_start(&mut self) {
@@ -41,6 +41,7 @@ impl Parser {
 
     pub(crate) fn declaration(&mut self) {
         let mut node = AstDeclarationNode::default();
+        let start = self.cursor;
 
         while self.inbound() {
             let token = self.peek(0);
@@ -78,6 +79,8 @@ impl Parser {
         }
 
         self.repair_self_closing_tag_end(&mut node.cst);
+        node.span = self.span_from(start);
+        node.meta = Self::computed_meta(&node.cst, &[], &[]);
         let declaration = AstChildNode::Declaration(node);
         self.append_child(declaration);
         self.sync();
@@ -86,7 +89,7 @@ impl Parser {
 
     pub(crate) fn open_tag(&mut self) {
         let mut node = AstTagNode::default();
-
+        let start = self.cursor;
         while self.inbound() {
             let token = self.peek(0);
 
@@ -123,6 +126,8 @@ impl Parser {
         }
 
         self.repair_self_closing_tag_end(&mut node.open);
+        node.span = self.span_from(start);
+        node.meta = Self::computed_meta(&node.open, &node.children, &node.close);
         if self.is_component(&node.name) {
             node.component = true;
         }
@@ -173,6 +178,8 @@ impl Parser {
         }
 
         self.repair_tag_end(&mut node.close);
+        node.span = self.span_from(node.span.start);
+        node.meta = Self::computed_meta(&node.open, &node.children, &node.close);
         let tag = AstChildNode::Tag(node);
         self.append_child(tag);
         self.set_mode();
@@ -182,6 +189,8 @@ impl Parser {
         while !self.stack.is_empty() {
             let mut node = self.stack.pop().unwrap();
             self.repair_unclosed_tag(&mut node);
+            node.span = self.span_from(node.span.start);
+            node.meta = Self::computed_meta(&node.open, &node.children, &node.close);
             let tag = AstChildNode::Tag(node);
             self.append_child(tag);
         }

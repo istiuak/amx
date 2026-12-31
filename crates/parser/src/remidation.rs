@@ -1,3 +1,6 @@
+use serde::Serialize;
+
+#[derive(Debug, Serialize)]
 pub enum DiagnosticCode {
     MissingCloseParen,
     UnExpectedToken,
@@ -9,6 +12,7 @@ pub enum DiagnosticCode {
     MissingClosingTag,
 }
 
+#[derive(Debug, Serialize)]
 pub enum RepairCode {
     InsertCloseParen,
     RemoveUnknown,
@@ -20,6 +24,7 @@ pub enum RepairCode {
     InsertClosingTag,
 }
 
+#[derive(Debug, Serialize)]
 pub struct Remidation {
     pub repair_code: RepairCode,
     pub diagnostic_code: DiagnosticCode,

@@ -7,6 +7,12 @@ pub struct Finder<'a> {
 
 impl<'a> Finder<'a> {
     pub fn new(source: &'a str) -> Self {
+        let tokens = Self::lex(source);
+
+        Self { tokens, source }
+    }
+
+    pub(crate) fn lex(source: &str) -> Tokens {
         let len = source.len();
         let mut src = source.as_bytes().to_vec();
         src.resize(len + PAD, 0);
@@ -24,11 +30,9 @@ impl<'a> Finder<'a> {
             max_oracle_depth: 65536,
             max_token_count: 0,
         };
-
         let mut tokens = Tokens::new();
         Lexer::new().lex(&src, len, options, &mut tokens);
-
-        Self { tokens, source }
+        tokens
     }
 
     pub fn log_tokens(&self) {

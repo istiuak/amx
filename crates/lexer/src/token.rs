@@ -1,4 +1,6 @@
-#[derive(Debug, PartialEq,Clone, Copy)]
+use serde::Serialize;
+
+#[derive(Debug, PartialEq,Clone, Copy, Serialize)]
 pub enum TokenKind {
     BlockStart,
     TextStatic,
@@ -18,7 +20,7 @@ pub enum TokenKind {
     BlockEnd,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Serialize)]
 pub struct Token {
     pub kind: TokenKind,
     pub start: usize,

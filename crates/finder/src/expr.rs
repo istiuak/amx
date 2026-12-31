@@ -1,26 +1,22 @@
-use oxc_lexer::TokenKind;
 use crate::core::Finder;
+use oxc_lexer::TokenKind;
 
 impl<'a> Finder<'a> {
     pub fn find_expr_end(&self, start: u32) -> u32 {
-        let kinds = self.tokens.kinds();
-        let spans = self.tokens.spans();
-        let count = self.tokens.token_count();
-
-        let mut cursor = 0;
-        while cursor < count && spans[cursor].start < start {
-            cursor += 1;
-        }
+        let offset = usize::try_from(start).expect("Failed to Convert Expr Start");
+        let tokens = Self::lex(&self.source[offset..]);
+        let kinds = tokens.kinds();
+        let spans = tokens.spans();
 
         let mut depth = 0;
         let mut end = start;
 
-        while cursor < count {
+        for cursor in 0..tokens.token_count() {
             let kind = kinds[cursor];
             if kind == TokenKind::Eof {
                 break;
             }
-            end = spans[cursor].end;
+            end = start + spans[cursor].end;
 
             if kind == TokenKind::LParen {
                 depth += 1;
@@ -33,8 +29,6 @@ impl<'a> Finder<'a> {
             if depth == 0 {
                 return end;
             }
-
-            cursor += 1;
         }
 
         end

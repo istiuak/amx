@@ -81,6 +81,18 @@ pub enum AstChildNode {
     Declaration(AstDeclarationNode),
     Tag(AstTagNode),
 }
+
+impl AstChildNode {
+    pub(crate) fn content(&self) -> &str {
+        match self {
+            AstChildNode::TextStatic(node) => &node.meta.content,
+            AstChildNode::TextExpr(node) => &node.meta.content,
+            AstChildNode::Declaration(node) => &node.meta.content,
+            AstChildNode::Tag(node) => &node.meta.content,
+        }
+    }
+}
+
 #[derive(Debug, Serialize)]
 pub struct AstBlockNode {
     pub defer: bool,

@@ -1,5 +1,5 @@
-use lexer::{Token, TokenKind};
 use crate::{AstChildNode, CstBaseNode, CstNodeKind, InsertMode, Meta, Parser, Remidation, Span};
+use lexer::{Token, TokenKind};
 
 impl Parser {
     pub(crate) fn inbound(&self) -> bool {
@@ -20,6 +20,15 @@ impl Parser {
             end: self.cursor,
         }
     }
+
+    pub(crate) fn span_from(&self, start: usize) -> Span {
+        Span {
+            start,
+            end: self.cursor,
+        }
+    }
+
+
 
     pub(crate) fn meta(&self) -> Meta {
         if self.length == 0 {
@@ -96,5 +105,30 @@ impl Parser {
 
     pub(crate) fn append_remidation(&mut self, remidation: Remidation) {
         self.remidations.push(remidation);
+    }
+
+    pub(crate) fn computed_meta(
+        open: &[CstBaseNode],
+        children: &[AstChildNode],
+        close: &[CstBaseNode],
+    ) -> Meta {
+        let mut content = String::new();
+        for node in open {
+            content.push_str(&node.meta.content);
+        }
+
+        for child in children {
+            content.push_str(child.content());
+        }
+
+        for node in close {
+            content.push_str(&node.meta.content);
+        }
+
+        Meta {
+            offset: open[0].meta.offset,
+            length: content.len(),
+            content,
+        }
     }
 }

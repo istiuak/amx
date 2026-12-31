@@ -201,6 +201,8 @@ name = "lexer"
 version = "0.1.0"
 dependencies = [
  "finder",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
