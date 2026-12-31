@@ -1,6 +1,7 @@
-use crate::{DiagnosticCode, Parser, Remidation, RepairCode, node::{AstBaseNode, AstNodeKind, CstBaseNode, CstNodeKind, Meta, Prop}};
-
-
+use crate::{
+    DiagnosticCode, Parser, Remidation, RepairCode,
+    node::{AstBaseNode, AstNodeKind, CstBaseNode, CstNodeKind, Meta, Prop},
+};
 
 impl Parser {
     pub(crate) fn repair_text_expr(&mut self) -> AstBaseNode {
@@ -240,37 +241,18 @@ impl Parser {
         }
     }
 
-    pub(crate) fn repair_unknown_directive(&mut self, prop: &Prop) {
-        let original = prop.meta.content.clone();
+    // All Declarations Are HardCoded In Compier Arbitary Declarations Are Not Allowed
+    pub(crate) fn repair_unknown_declaration(&mut self, meta: Meta) {
         let replacement = String::new();
         let replacement_length = replacement.len();
 
         let remediation = Remidation {
-            repair_code: RepairCode::RemoveDirective,
-            diagnostic_code: DiagnosticCode::UnknownDirective,
-            message: String::from("Unknown directive."),
-            offset: prop.meta.offset,
-            original_length: prop.meta.length,
-            original,
-            replacement,
-            replacement_length,
-        };
-
-        self.append_remidation(remediation);
-    }
-
-    pub(crate) fn repair_orphan_else(&mut self, prop: &Prop) {
-        let original = prop.meta.content.clone();
-        let replacement = String::new();
-        let replacement_length = replacement.len();
-
-        let remediation = Remidation {
-            repair_code: RepairCode::RemoveDirective,
-            diagnostic_code: DiagnosticCode::MissingPreviousIf,
-            message: String::from("Missing previous '.if'."),
-            offset: prop.meta.offset,
-            original_length: prop.meta.length,
-            original,
+            repair_code: RepairCode::RemoveDeclaration,
+            diagnostic_code: DiagnosticCode::UnknownDeclaration,
+            message: String::from("Unknown declaration."),
+            offset: meta.offset,
+            original_length: meta.length,
+            original: meta.content,
             replacement,
             replacement_length,
         };

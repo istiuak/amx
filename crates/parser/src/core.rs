@@ -1,6 +1,9 @@
 use lexer::Token;
 
-use crate::{Remidation, node::{AstBlockNode, AstFragmentNode, AstNodeKind, AstRootNode, AstTagNode}};
+use crate::{
+    Remidation,
+    node::{AstBlockNode, AstFragmentNode, AstNodeKind, AstRootNode, AstTagNode},
+};
 
 pub(crate) enum InsertMode {
     BlockStart,
@@ -53,7 +56,7 @@ impl Parser {
                 InsertMode::Declaration => self.declaration(),
                 InsertMode::OpenTag => todo!(),
                 InsertMode::CloseTag => todo!(),
-                InsertMode::Unknown => panic!("Parser State Currepted"),
+                InsertMode::Unknown => panic!("Programming Error:: Parser State Currepted"),
                 InsertMode::BlockEnd => self.block_end(),
                 InsertMode::Complete => break,
             }

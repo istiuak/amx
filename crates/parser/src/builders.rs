@@ -3,8 +3,8 @@ use lexer::TokenKind;
 use crate::{
     Parser,
     node::{
-        AstBaseNode, AstBlockNode, AstChildNode, AstDeclarationNode, AstNodeKind, CstBaseNode,
-        CstNodeKind,
+        AstBaseNode, AstBlockNode, AstChildNode, AstDeclarationNode, AstNodeKind,
+        BuiltInDeclarations, CstBaseNode, CstNodeKind, is_valid_declaration,
     },
 };
 
@@ -45,12 +45,17 @@ impl Parser {
     }
 
     pub(crate) fn declaration(&mut self) {
+        let start = self.cursor;
         let mut node = AstDeclarationNode::default();
 
         while self.inbound() {
             let token = self.peek(0);
             match token.kind {
                 TokenKind::DeclarationStart => {
+                    if !node.cst.is_empty() {
+                        break;
+                    }
+
                     self.advance(1);
                     let cst_node = CstBaseNode {
                         kind: CstNodeKind::DeclarationStart,
@@ -83,6 +88,8 @@ impl Parser {
                         span: self.span(),
                     };
                     node.cst.push(cst_node);
+                    self.sync();
+                    break;
                 }
                 TokenKind::SelfClosing => {
                     self.advance(1);
@@ -92,6 +99,8 @@ impl Parser {
                         span: self.span(),
                     };
                     node.cst.push(cst_node);
+                    self.sync();
+                    break;
                 }
                 TokenKind::OpeningTagStart => break,
                 TokenKind::ClosingTagStart => break,
@@ -106,8 +115,15 @@ impl Parser {
         }
 
         self.repair_tag_end(&mut node.cst);
-        let child = AstChildNode::Declaration(node);
-        self.append_child(child);
+        if is_valid_declaration(&node.name) {
+            let declaration = AstChildNode::Declaration(node);
+            self.append_child(declaration);
+        } else {
+            self.track = start;
+            let meta = self.meta();
+            self.repair_unknown_declaration(meta);
+        }
+
         self.sync();
         self.set_mode();
     }
