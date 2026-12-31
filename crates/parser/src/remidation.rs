@@ -4,6 +4,8 @@ pub enum DiagnosticCode {
     MissingTagEnd,
     MissingCloseQuote,
     MissingAttributeValue,
+    MismatchedClosingTag,
+    StrayClosingTag,
 }
 
 pub enum RepairCode {
@@ -12,6 +14,8 @@ pub enum RepairCode {
     InsertTagEnd,
     InsertCloseQuote,
     InsertEmptyValue,
+    ReplaceClosingTagName,
+    RemoveStrayTag,
 }
 
 pub struct Remidation {

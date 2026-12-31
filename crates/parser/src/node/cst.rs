@@ -3,6 +3,8 @@ use crate::node::{Meta, Span};
 #[derive(Debug,PartialEq, Eq)]
 pub enum CstNodeKind {
     DeclarationStart,
+    OpeningTagStart,
+    ClosingTagStart,
     TagName,
     AttributeName,
     Space,

@@ -53,8 +53,8 @@ impl Parser {
                 InsertMode::TextStatic => self.text_static(),
                 InsertMode::TextExpr => self.text_expr(),
                 InsertMode::Declaration => self.declaration(),
-                InsertMode::OpenTag => todo!(),
-                InsertMode::CloseTag => todo!(),
+                InsertMode::OpenTag => self.open_tag(),
+                InsertMode::CloseTag => self.close_tag(),
                 InsertMode::BlockEnd => self.block_end(),
                 InsertMode::Complete => break,
             }

@@ -83,6 +83,15 @@ impl Parser {
         }
     }
 
+    pub(crate) fn is_component(&self, name: &str) -> bool {
+        let first = name
+            .chars()
+            .next()
+            .expect("Impossible:: TagName Is Empty. Its Not a Valid Token");
+
+        first.is_ascii_uppercase() || first == '_' || first == '$' || name.contains('.')
+    }
+
     pub(crate) fn append_child(&mut self, node: AstChildNode) {
         match self.stack.last_mut() {
             Some(parent) => parent.children.push(node),
