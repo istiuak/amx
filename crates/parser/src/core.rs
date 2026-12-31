@@ -2,10 +2,10 @@ use lexer::Token;
 
 use crate::{
     Remidation,
-    node::{AstBlockNode, AstFragmentNode, AstNodeKind, AstRootNode, AstTagNode},
+    node::{AstBlockNode, AstNodeKind, AstRootNode, AstTagNode},
 };
 
-pub(crate) enum InsertMode {
+pub enum InsertMode {
     BlockStart,
     TextStatic,
     TextExpr,
@@ -39,7 +39,7 @@ impl Parser {
             root: AstRootNode {
                 block_start: AstBlockNode::default(AstNodeKind::BlockStart),
                 block_end: AstBlockNode::default(AstNodeKind::BlockEnd),
-                fragment: AstFragmentNode::default(),
+                nodes: vec![],
             },
             stack: vec![],
             remidations: vec![],

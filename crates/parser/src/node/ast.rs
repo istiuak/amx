@@ -1,25 +1,25 @@
-use crate::node::{CstBaseNode, Meta, Prop, Span};
+use crate::{CstBaseNode, Meta, Prop, Span};
+use serde::Serialize;
 
-#[derive(Debug)]
+#[derive(Debug, Serialize)]
 pub enum AstNodeKind {
     Root,
     BlockStart,
     BlockEnd,
-    Fragment,
     TextStatic,
     TextExpr,
     Declaration,
     Tag,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Serialize)]
 pub struct AstBaseNode {
     pub kind: AstNodeKind,
     pub span: Span,
     pub meta: Meta,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Serialize)]
 pub struct AstDeclarationNode {
     pub kind: AstNodeKind,
     pub name: String,
@@ -42,7 +42,7 @@ impl AstDeclarationNode {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Serialize)]
 pub struct AstTagNode {
     pub kind: AstNodeKind,
     pub name: String,
@@ -73,36 +73,15 @@ impl AstTagNode {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Serialize)]
+#[serde(untagged)]
 pub enum AstChildNode {
     TextStatic(AstBaseNode),
     TextExpr(AstBaseNode),
     Declaration(AstDeclarationNode),
     Tag(AstTagNode),
 }
-
-#[derive(Debug)]
-pub struct AstFragmentNode {
-    pub defer: bool,
-    pub kind: AstNodeKind,
-    pub meta: Meta,
-    pub span: Span,
-    pub children: Vec<AstChildNode>,
-}
-
-impl AstFragmentNode {
-    pub(crate) fn default() -> Self {
-        Self {
-            defer: true,
-            kind: AstNodeKind::Fragment,
-            meta: Meta::default(),
-            span: Span::default(),
-            children: vec![],
-        }
-    }
-}
-
-#[derive(Debug)]
+#[derive(Debug, Serialize)]
 pub struct AstBlockNode {
     pub defer: bool,
     pub kind: AstNodeKind,
@@ -121,9 +100,9 @@ impl AstBlockNode {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Serialize)]
 pub struct AstRootNode {
     pub block_start: AstBlockNode,
     pub block_end: AstBlockNode,
-    pub fragment: AstFragmentNode,
+    pub nodes: Vec<AstChildNode>,
 }

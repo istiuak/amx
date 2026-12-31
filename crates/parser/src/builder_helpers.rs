@@ -1,9 +1,5 @@
 use lexer::TokenKind;
-
-use crate::{
-    Parser,
-    node::{CstBaseNode, CstNodeKind, Prop, PropKind},
-};
+use crate::{CstBaseNode, CstNodeKind, Parser, Prop, PropKind};
 
 impl Parser {
     pub(crate) fn append_props(&mut self, props: &mut Vec<Prop>, cst: &mut Vec<CstBaseNode>) {

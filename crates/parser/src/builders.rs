@@ -1,14 +1,7 @@
-use std::collections::binary_heap;
-
 use lexer::TokenKind;
-
 use crate::{
-    Parser,
-    core::InsertMode,
-    node::{
-        AstBaseNode, AstBlockNode, AstChildNode, AstDeclarationNode, AstNodeKind, AstTagNode,
-        CstNodeKind,
-    },
+    AstBaseNode, AstBlockNode, AstChildNode, AstDeclarationNode, AstNodeKind, AstTagNode,
+    CstNodeKind, InsertMode, Parser,
 };
 
 impl Parser {
@@ -145,11 +138,14 @@ impl Parser {
         } else {
             self.stack.push(node);
         }
+
+        self.set_mode();
     }
 
     pub(crate) fn close_tag(&mut self) {
         let Some(mut node) = self.stack.pop() else {
             self.repair_stray_closing_tag();
+            self.set_mode();
             return;
         };
 
@@ -179,9 +175,17 @@ impl Parser {
         self.repair_tag_end(&mut node.close);
         let tag = AstChildNode::Tag(node);
         self.append_child(tag);
+        self.set_mode();
     }
 
     pub(crate) fn block_end(&mut self) {
+        while !self.stack.is_empty() {
+            let mut node = self.stack.pop().unwrap();
+            self.repair_unclosed_tag(&mut node);
+            let tag = AstChildNode::Tag(node);
+            self.append_child(tag);
+        }
+
         self.advance(1);
         self.root.block_end = AstBlockNode {
             defer: false,

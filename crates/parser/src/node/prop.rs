@@ -1,6 +1,8 @@
-use crate::node::{Meta, Span};
+use serde::Serialize;
 
-#[derive(Debug, PartialEq, Eq)]
+use crate::{Meta, Span};
+
+#[derive(Debug, PartialEq, Eq, Serialize)]
 pub enum PropKind {
     FlagAttribute,
     ValueAttribute,
@@ -8,7 +10,7 @@ pub enum PropKind {
     ValueDirective,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Serialize)]
 pub struct Prop {
     pub kind: PropKind,
     pub span: Span,
@@ -30,4 +32,3 @@ impl Prop {
         }
     }
 }
-

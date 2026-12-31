@@ -1,8 +1,16 @@
 use finder::Finder;
 use lexer::Lexer;
+use parser::Parser;
+
 fn main() {
     let source = r#"#:
-       <span                  name =    "">
+       <span> test (expr)
+       
+       
+        <span .when=(process.env.Show)>content</span>
+       
+       
+        </span>
       :#
     
     "#;
@@ -15,6 +23,10 @@ fn main() {
         let mut lexer = Lexer::new(source, finder);
         let tokens = lexer.from(start);
 
-        println!("{:?}", tokens)
+        let parser = Parser::new(tokens);
+
+        let (tree, remidation) = parser.generate_tree();
+
+        println!("{:?}", tree)
     }
 }

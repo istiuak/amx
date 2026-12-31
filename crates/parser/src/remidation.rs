@@ -6,6 +6,7 @@ pub enum DiagnosticCode {
     MissingAttributeValue,
     MismatchedClosingTag,
     StrayClosingTag,
+    MissingClosingTag,
 }
 
 pub enum RepairCode {
@@ -16,6 +17,7 @@ pub enum RepairCode {
     InsertEmptyValue,
     ReplaceClosingTagName,
     RemoveStrayTag,
+    InsertClosingTag,
 }
 
 pub struct Remidation {

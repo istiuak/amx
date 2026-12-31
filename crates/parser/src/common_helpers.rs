@@ -1,10 +1,5 @@
 use lexer::{Token, TokenKind};
-
-use crate::{
-    Parser, Remidation,
-    core::InsertMode,
-    node::{AstChildNode, CstBaseNode, CstNodeKind, Meta, Span},
-};
+use crate::{AstChildNode, CstBaseNode, CstNodeKind, InsertMode, Meta, Parser, Remidation, Span};
 
 impl Parser {
     pub(crate) fn inbound(&self) -> bool {
@@ -95,7 +90,7 @@ impl Parser {
     pub(crate) fn append_child(&mut self, node: AstChildNode) {
         match self.stack.last_mut() {
             Some(parent) => parent.children.push(node),
-            None => self.root.fragment.children.push(node),
+            None => self.root.nodes.push(node),
         }
     }
 

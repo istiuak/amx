@@ -1,8 +1,7 @@
 use lexer::TokenKind;
-
 use crate::{
-    DiagnosticCode, Parser, Remidation, RepairCode,
-    node::{AstBaseNode, AstNodeKind, CstBaseNode, CstNodeKind, Meta},
+    AstBaseNode, AstNodeKind, AstTagNode, CstBaseNode, CstNodeKind, DiagnosticCode, Meta, Parser,
+    Remidation, RepairCode,
 };
 
 impl Parser {
@@ -314,5 +313,53 @@ impl Parser {
         };
 
         self.append_remidation(remediation);
+    }
+
+    pub(crate) fn repair_unclosed_tag(&mut self, node: &mut AstTagNode) {
+        let offset = self.peek(0).start;
+        let name = node.name.clone();
+        let replacement = format!("</{name}>");
+        let replacement_length = replacement.len();
+        let remediation = Remidation {
+            repair_code: RepairCode::InsertClosingTag,
+            diagnostic_code: DiagnosticCode::MissingClosingTag,
+            message: format!("Missing closing tag '</{name}>'."),
+            offset,
+            original_length: 0,
+            original: String::new(),
+            replacement,
+            replacement_length,
+        };
+        self.append_remidation(remediation);
+        node.close.push(CstBaseNode {
+            kind: CstNodeKind::ClosingTagStart,
+            span: self.span(),
+            meta: Meta {
+                offset,
+                content: String::from("</"),
+                length: 2,
+            },
+        });
+
+        let name_length = name.len();
+        node.close.push(CstBaseNode {
+            kind: CstNodeKind::TagName,
+            span: self.span(),
+            meta: Meta {
+                offset: offset + 2,
+                content: name,
+                length: name_length,
+            },
+        });
+
+        node.close.push(CstBaseNode {
+            kind: CstNodeKind::TagEnd,
+            span: self.span(),
+            meta: Meta {
+                offset: offset + 2 + name_length,
+                content: String::from(">"),
+                length: 1,
+            },
+        });
     }
 }

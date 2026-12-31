@@ -4,7 +4,7 @@ mod cst;
 mod prop;
 
 pub use ast::{
-    AstBaseNode, AstBlockNode, AstChildNode, AstDeclarationNode, AstFragmentNode, AstNodeKind,
+    AstBaseNode, AstBlockNode, AstChildNode, AstDeclarationNode, AstNodeKind,
     AstRootNode, AstTagNode,
 };
 pub use cst::{CstBaseNode, CstNodeKind};
