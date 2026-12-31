@@ -3,7 +3,7 @@ use lexer::{Token, TokenKind};
 use crate::{
     Parser, Remidation,
     core::InsertMode,
-    node::{AstChildNode, Meta, Span},
+    node::{AstChildNode, CstBaseNode, CstNodeKind, Meta, Span},
 };
 
 impl Parser {
@@ -56,23 +56,30 @@ impl Parser {
     }
 
     pub(crate) fn set_mode(&mut self) {
-        match self.peek(0).kind {
-            TokenKind::BlockStart => self.mode = InsertMode::BlockStart,
-            TokenKind::TextStatic => self.mode = InsertMode::TextStatic,
-            TokenKind::TextExpr => self.mode = InsertMode::TextExpr,
-            TokenKind::DeclarationStart => self.mode = InsertMode::Declaration,
-            TokenKind::OpeningTagStart => self.mode = InsertMode::OpenTag,
-            TokenKind::ClosingTagStart => self.mode = InsertMode::CloseTag,
-            TokenKind::TagName => self.mode = InsertMode::Unknown,
-            TokenKind::AttributeName => self.mode = InsertMode::Unknown,
-            TokenKind::Space => self.mode = InsertMode::Unknown,
-            TokenKind::Equals => self.mode = InsertMode::Unknown,
-            TokenKind::AttributeValueStatic => self.mode = InsertMode::Unknown,
-            TokenKind::AttributeValueExpr => self.mode = InsertMode::Unknown,
-            TokenKind::TagEnd => self.mode = InsertMode::Unknown,
-            TokenKind::SelfClosing => self.mode = InsertMode::Unknown,
-            TokenKind::Unknown => self.mode = InsertMode::Unknown,
-            TokenKind::BlockEnd => self.mode = InsertMode::BlockEnd,
+        let token = self.peek(0);
+        if token.kind == TokenKind::BlockStart {
+            self.mode = InsertMode::BlockStart
+        } else if token.kind == TokenKind::TextStatic {
+            self.mode = InsertMode::TextStatic
+        } else if token.kind == TokenKind::TextExpr {
+            self.mode = InsertMode::TextExpr
+        } else if token.kind == TokenKind::DeclarationStart {
+            self.mode = InsertMode::Declaration
+        } else if token.kind == TokenKind::OpeningTagStart {
+            self.mode = InsertMode::OpenTag
+        } else if token.kind == TokenKind::ClosingTagStart {
+            self.mode = InsertMode::CloseTag
+        } else if token.kind == TokenKind::BlockEnd {
+            self.mode = InsertMode::BlockEnd
+        }
+    }
+
+    pub(crate) fn create_cst_node(&mut self, kind: CstNodeKind) -> CstBaseNode {
+        self.advance(1);
+        CstBaseNode {
+            kind: kind,
+            meta: self.meta(),
+            span: self.span(),
         }
     }
 
@@ -86,9 +93,4 @@ impl Parser {
     pub(crate) fn append_remidation(&mut self, remidation: Remidation) {
         self.remidations.push(remidation);
     }
-
-
-
-
-    
 }

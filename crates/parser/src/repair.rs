@@ -1,6 +1,6 @@
 use crate::{
     DiagnosticCode, Parser, Remidation, RepairCode,
-    node::{AstBaseNode, AstNodeKind, CstBaseNode, CstNodeKind, Meta, Prop},
+    node::{AstBaseNode, AstNodeKind, CstBaseNode, CstNodeKind, Meta},
 };
 
 impl Parser {
@@ -48,51 +48,7 @@ impl Parser {
         }
     }
 
-    pub(crate) fn repair_attribute_value_expr(&mut self) -> CstBaseNode {
-        self.advance(1);
-        let span = self.span();
-        let meta = self.meta();
-
-        if meta.content.ends_with(")") {
-            return CstBaseNode {
-                kind: CstNodeKind::AttributeValueExpr,
-                span,
-                meta,
-            };
-        }
-
-        let offset = meta.offset;
-        let original_length = meta.length;
-        let original = meta.content;
-
-        let mut replacement = original.clone();
-        replacement.push(')');
-        let replacement_length = replacement.len();
-
-        let remediation = Remidation {
-            repair_code: RepairCode::InsertCloseParen,
-            diagnostic_code: DiagnosticCode::MissingCloseParen,
-            message: String::from("Missing Closing ')'"),
-            offset,
-            original_length,
-            original,
-            replacement: replacement.clone(),
-            replacement_length,
-        };
-
-        self.append_remidation(remediation);
-        CstBaseNode {
-            kind: CstNodeKind::AttributeValueExpr,
-            span,
-            meta: Meta {
-                offset,
-                content: replacement,
-                length: replacement_length,
-            },
-        }
-    }
-
-    pub(crate) fn repair_unknown(&mut self) -> CstBaseNode {
+    pub(crate) fn repair_unknown_token(&mut self) -> CstBaseNode {
         self.advance(1);
         let span = self.span();
         let meta = self.meta();
@@ -123,65 +79,10 @@ impl Parser {
         }
     }
 
-    pub(crate) fn repair_attribute_value_static(&mut self) -> CstBaseNode {
-        self.advance(1);
-        let span = self.span();
-        let meta = self.meta();
-
-        let Some(first) = meta.content.chars().next() else {
-            return CstBaseNode {
-                kind: CstNodeKind::AttributeValueStatic,
-                span,
-                meta,
-            };
-        };
-
-        if meta.content.len() > 1 && meta.content.ends_with(first) {
-            return CstBaseNode {
-                kind: CstNodeKind::AttributeValueStatic,
-                span,
-                meta,
-            };
-        }
-
-        let offset = meta.offset;
-        let original_length = meta.length;
-        let original = meta.content;
-
-        let mut replacement = original.clone();
-        replacement.push(first);
-        let replacement_length = replacement.len();
-
-        let remediation = Remidation {
-            repair_code: RepairCode::InsertCloseQuote,
-            diagnostic_code: DiagnosticCode::MissingCloseQuote,
-            message: format!("Missing Closing {first}"),
-            offset,
-            original_length,
-            original,
-            replacement: replacement.clone(),
-            replacement_length,
-        };
-
-        self.append_remidation(remediation);
-
-        CstBaseNode {
-            kind: CstNodeKind::AttributeValueStatic,
-            span,
-            meta: Meta {
-                offset,
-                content: replacement,
-                length: replacement_length,
-            },
-        }
-    }
-
     pub(crate) fn repair_tag_end(&mut self, cst: &mut Vec<CstBaseNode>) {
-        let Some(last) = cst.last() else {
-            return;
-        };
+        let last = cst.last().expect("cst should not be empty");
 
-        if matches!(last.kind, CstNodeKind::TagEnd | CstNodeKind::SelfClosing) {
+        if last.kind == CstNodeKind::TagEnd || last.kind == CstNodeKind::SelfClosing {
             return;
         }
 
@@ -211,12 +112,110 @@ impl Parser {
         })
     }
 
+    pub(crate) fn repair_attribute_value_static(&mut self) -> CstBaseNode {
+        self.advance(1);
+        let span = self.span();
+        let meta = self.meta();
+
+        if meta.content.len() > 1
+            && meta
+                .content
+                .chars()
+                .next()
+                .is_some_and(|c| meta.content.ends_with(c))
+        {
+            return CstBaseNode {
+                kind: CstNodeKind::AttributeValueStatic,
+                span,
+                meta,
+            };
+        }
+
+        let offset = meta.offset;
+        let original_length = meta.length;
+        let original = meta.content;
+        let first = original.chars().next().unwrap_or_default();
+
+        let mut replacement = original.clone();
+        replacement.push(first);
+        let replacement_length = replacement.len();
+
+        let remediation = Remidation {
+            repair_code: RepairCode::InsertCloseQuote,
+            diagnostic_code: DiagnosticCode::MissingCloseQuote,
+            message: format!("Missing Closing {first}"),
+            offset,
+            original_length,
+            original,
+            replacement: replacement.clone(),
+            replacement_length,
+        };
+
+        self.append_remidation(remediation);
+
+        CstBaseNode {
+            kind: CstNodeKind::AttributeValueStatic,
+            span,
+            meta: Meta {
+                offset,
+                content: replacement,
+                length: replacement_length,
+            },
+        }
+    }
+
+    pub(crate) fn repair_attribute_value_expr(&mut self) -> CstBaseNode {
+        self.advance(1);
+        let span = self.span();
+        let meta = self.meta();
+
+        if meta.content.ends_with(")") {
+            return CstBaseNode {
+                kind: CstNodeKind::AttributeValueExpr,
+                span,
+                meta,
+            };
+        }
+
+        let offset = meta.offset;
+        let original_length = meta.length;
+        let original = meta.content;
+
+        let mut replacement = original.clone();
+        replacement.push(')');
+        let replacement_length = replacement.len();
+
+        let remediation = Remidation {
+            repair_code: RepairCode::InsertCloseParen,
+            diagnostic_code: DiagnosticCode::MissingCloseParen,
+            message: "Missing Closing ')'".to_string(),
+            offset,
+            original_length,
+            original,
+            replacement: replacement.clone(),
+            replacement_length,
+        };
+
+        self.append_remidation(remediation);
+        CstBaseNode {
+            kind: CstNodeKind::AttributeValueExpr,
+            span,
+            meta: Meta {
+                offset,
+                content: replacement,
+                length: replacement_length,
+            },
+        }
+    }
+
     pub(crate) fn repair_no_attribute_value(&mut self) -> CstBaseNode {
         let span = self.span();
         let previous = &self.tokens[self.cursor - 1];
         let offset = previous.start + previous.content.len();
+
         let replacement = "\"\"".to_string();
         let replacement_length = replacement.len();
+
         let remediation = Remidation {
             repair_code: RepairCode::InsertEmptyValue,
             diagnostic_code: DiagnosticCode::MissingAttributeValue,
@@ -239,24 +238,5 @@ impl Parser {
                 length: replacement_length,
             },
         }
-    }
-
-    // All Declarations Are HardCoded In Compier Arbitary Declarations Are Not Allowed
-    pub(crate) fn repair_unknown_declaration(&mut self, meta: Meta) {
-        let replacement = String::new();
-        let replacement_length = replacement.len();
-
-        let remediation = Remidation {
-            repair_code: RepairCode::RemoveDeclaration,
-            diagnostic_code: DiagnosticCode::UnknownDeclaration,
-            message: String::from("Unknown declaration."),
-            offset: meta.offset,
-            original_length: meta.length,
-            original: meta.content,
-            replacement,
-            replacement_length,
-        };
-
-        self.append_remidation(remediation);
     }
 }

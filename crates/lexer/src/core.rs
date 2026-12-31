@@ -1,6 +1,5 @@
 use crate::token::Token;
 use finder::Finder;
-use std::mem::take;
 
 #[derive(PartialEq, Eq)]
 pub(crate) enum State {

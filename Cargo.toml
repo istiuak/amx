@@ -10,4 +10,4 @@ edition = "2024"
 [dependencies]
 finder = { path = "crates/finder" }
 lexer = { path = "crates/lexer" }
-parser = { path = "crates/parser" }
+# parser = { path = "crates/parser" }

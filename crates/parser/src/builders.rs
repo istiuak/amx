@@ -2,10 +2,8 @@ use lexer::TokenKind;
 
 use crate::{
     Parser,
-    node::{
-        AstBaseNode, AstBlockNode, AstChildNode, AstDeclarationNode, AstNodeKind,
-        BuiltInDeclarations, CstBaseNode, CstNodeKind, is_valid_declaration,
-    },
+    core::InsertMode,
+    node::{AstBaseNode, AstBlockNode, AstChildNode, AstDeclarationNode, AstNodeKind, CstNodeKind},
 };
 
 impl Parser {
@@ -24,7 +22,6 @@ impl Parser {
 
     pub(crate) fn text_static(&mut self) {
         self.advance(1);
-
         let node = AstChildNode::TextStatic(AstBaseNode {
             kind: AstNodeKind::TextStatic,
             span: self.span(),
@@ -45,85 +42,48 @@ impl Parser {
     }
 
     pub(crate) fn declaration(&mut self) {
-        let start = self.cursor;
         let mut node = AstDeclarationNode::default();
 
         while self.inbound() {
             let token = self.peek(0);
-            match token.kind {
-                TokenKind::DeclarationStart => {
-                    if !node.cst.is_empty() {
-                        break;
-                    }
 
-                    self.advance(1);
-                    let cst_node = CstBaseNode {
-                        kind: CstNodeKind::DeclarationStart,
-                        meta: self.meta(),
-                        span: self.span(),
-                    };
-                    node.cst.push(cst_node);
-                }
-                TokenKind::TagName => {
-                    node.name = token.content.to_string();
-                    self.advance(1);
-                    let cst_node = CstBaseNode {
-                        kind: CstNodeKind::TagName,
-                        meta: self.meta(),
-                        span: self.span(),
-                    };
-                    node.cst.push(cst_node);
-                }
-                TokenKind::Space => {
-                    self.append_spaces(&mut node.cst);
-                }
-                TokenKind::AttributeName => {
-                    self.append_props(&mut node.props, &mut node.cst);
-                }
-                TokenKind::TagEnd => {
-                    self.advance(1);
-                    let cst_node = CstBaseNode {
-                        kind: CstNodeKind::TagEnd,
-                        meta: self.meta(),
-                        span: self.span(),
-                    };
-                    node.cst.push(cst_node);
-                    self.sync();
-                    break;
-                }
-                TokenKind::SelfClosing => {
-                    self.advance(1);
-                    let cst_node = CstBaseNode {
-                        kind: CstNodeKind::SelfClosing,
-                        meta: self.meta(),
-                        span: self.span(),
-                    };
-                    node.cst.push(cst_node);
-                    self.sync();
-                    break;
-                }
-                TokenKind::OpeningTagStart => break,
-                TokenKind::ClosingTagStart => break,
-                TokenKind::BlockEnd => break,
-                _ => {
-                    let cst_node = self.repair_unknown();
-                    node.cst.push(cst_node);
-                }
+            if token.kind == TokenKind::DeclarationStart && !node.cst.is_empty() {
+                break;
+            } else if token.kind == TokenKind::DeclarationStart && node.cst.is_empty() {
+                let cst_node = self.create_cst_node(CstNodeKind::DeclarationStart);
+                node.cst.push(cst_node);
+            } else if token.kind == TokenKind::TagName {
+                node.name = token.content.to_string();
+                let cst_node = self.create_cst_node(CstNodeKind::TagName);
+                node.cst.push(cst_node);
+            } else if token.kind == TokenKind::AttributeName {
+                self.append_props(&mut node.props, &mut node.cst);
+            } else if token.kind == TokenKind::Space {
+                let cst_node = self.create_cst_node(CstNodeKind::Space);
+                node.cst.push(cst_node);
+            } else if token.kind == TokenKind::TagEnd {
+                let cst_node = self.create_cst_node(CstNodeKind::TagEnd);
+                node.cst.push(cst_node);
+                self.sync();
+                break;
+            } else if token.kind == TokenKind::SelfClosing {
+                let cst_node = self.create_cst_node(CstNodeKind::SelfClosing);
+                node.cst.push(cst_node);
+                self.sync();
+                break;
+            } else if token.kind == TokenKind::BlockEnd {
+                break;
+            } else {
+                let cst_node = self.repair_unknown_token();
+                node.cst.push(cst_node);
             }
 
             self.sync();
         }
 
         self.repair_tag_end(&mut node.cst);
-        if is_valid_declaration(&node.name) {
-            let declaration = AstChildNode::Declaration(node);
-            self.append_child(declaration);
-        } else {
-            self.track = start;
-            let meta = self.meta();
-            self.repair_unknown_declaration(meta);
-        }
-
+        let declaration = AstChildNode::Declaration(node);
+        self.append_child(declaration);
         self.sync();
         self.set_mode();
     }
@@ -137,6 +97,6 @@ impl Parser {
             span: self.span(),
         };
         self.sync();
-        self.set_mode();
+        self.mode = InsertMode::Complete;
     }
 }

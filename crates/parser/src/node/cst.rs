@@ -1,6 +1,6 @@
 use crate::node::{Meta, Span};
 
-#[derive(Debug)]
+#[derive(Debug,PartialEq, Eq)]
 pub enum CstNodeKind {
     DeclarationStart,
     TagName,

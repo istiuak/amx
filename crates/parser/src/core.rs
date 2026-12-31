@@ -12,7 +12,6 @@ pub(crate) enum InsertMode {
     Declaration,
     OpenTag,
     CloseTag,
-    Unknown,
     BlockEnd,
     Complete,
 }
@@ -56,7 +55,6 @@ impl Parser {
                 InsertMode::Declaration => self.declaration(),
                 InsertMode::OpenTag => todo!(),
                 InsertMode::CloseTag => todo!(),
-                InsertMode::Unknown => panic!("Programming Error:: Parser State Currepted"),
                 InsertMode::BlockEnd => self.block_end(),
                 InsertMode::Complete => break,
             }
