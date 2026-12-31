@@ -1,9 +1,11 @@
 use lexer::TokenKind;
 
 use crate::{
-    AstDeclarationNode, CstBaseNode, CstNodeKind, Meta, Span,
-    ast::{AstBaseNode, AstBlockNode, AstChildNode, AstNodeKind},
-    core::Parser,
+    Parser,
+    node::{
+        AstBaseNode, AstBlockNode, AstChildNode, AstDeclarationNode, AstNodeKind, CstBaseNode,
+        CstNodeKind,
+    },
 };
 
 impl Parser {
@@ -43,14 +45,7 @@ impl Parser {
     }
 
     pub(crate) fn declaration(&mut self) {
-        let mut node = AstDeclarationNode {
-            kind: AstNodeKind::Declaration,
-            name: String::from(""),
-            span: Span::default(),
-            meta: Meta::default(),
-            cst: vec![],
-            props: vec![],
-        };
+        let mut node = AstDeclarationNode::default();
 
         while self.inbound() {
             let token = self.peek(0);

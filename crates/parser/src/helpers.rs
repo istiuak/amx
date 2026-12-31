@@ -1,9 +1,10 @@
-use crate::ast::AstChildNode;
-use crate::common::{Meta, Span};
-use crate::core::{InsertMode, Parser};
-use crate::remidation::Remidation;
-use crate::{CstBaseNode, CstNodeKind, Prop, PropKind};
 use lexer::{Token, TokenKind};
+
+use crate::{
+    Parser, Remidation,
+    core::InsertMode,
+    node::{AstChildNode, CstBaseNode, CstNodeKind, Directive, Meta, Prop, PropKind, Span},
+};
 
 impl Parser {
     pub(crate) fn inbound(&self) -> bool {
@@ -129,64 +130,59 @@ impl Parser {
 
         self.append_spaces(cst);
 
-        if self.inbound()
-            && let eq_token = self.peek(0)
-            && eq_token.kind == TokenKind::Equals
-        {
-            self.advance(1);
-
-            let eq_cst_node = CstBaseNode {
-                kind: CstNodeKind::Equals,
-                meta: self.meta(),
-                span: self.span(),
-            };
-
-            cst.push(eq_cst_node);
-            self.sync();
-
-            if prop.kind == PropKind::FlagAttribute {
-                prop.kind = PropKind::ValueAttribute
-            } else if prop.kind == PropKind::FlagDirective {
-                prop.kind = PropKind::ValueDirective
-            }
-
-            self.append_spaces(cst);
-
-            if self.inbound()
-                && let value = self.peek(0)
-            {
-                match value.kind {
-                    TokenKind::Unknown => {
-                        let unknown_node = self.repair_unknown();
-                        prop.value = Some(unknown_node.meta.content.to_string());
-                        cst.push(unknown_node);
-                    }
-                    TokenKind::AttributeValueStatic => {
-                        let attribue_value_node = self.repair_attribute_value_static();
-                        prop.value = Some(attribue_value_node.meta.content.to_string());
-                        cst.push(attribue_value_node);
-                    }
-                    TokenKind::AttributeValueExpr => {
-                        let attribute_value_node = self.repair_attribute_value_expr();
-                        prop.value = Some(attribute_value_node.meta.content.to_string());
-                        cst.push(attribute_value_node);
-                    }
-                    _ => {
-                        let syntatic_node = self.repair_no_attribute_value();
-                        prop.value = Some(syntatic_node.meta.content.to_string());
-                        cst.push(syntatic_node);
-                    }
-                }
-            } else {
-                let syntatic_node = self.repair_no_attribute_value();
-                prop.value = Some(syntatic_node.meta.content.to_string());
-                cst.push(syntatic_node);
-            }
-
-            self.track = start;
-            prop.span = self.span();
-            prop.meta = self.meta();
-            self.sync()
+        if self.inbound() && self.peek(0).kind == TokenKind::Equals {
+            self.append_prop_value(&mut prop, cst, start);
         }
+
+        if Directive::is_unknown(&prop) {
+            self.repair_unknown_directive(&prop);
+        } else {
+            props.push(prop);
+        }
+    }
+
+    pub(crate) fn append_prop_value(
+        &mut self,
+        prop: &mut Prop,
+        cst: &mut Vec<CstBaseNode>,
+        start: usize,
+    ) {
+        self.advance(1);
+
+        let eq_cst_node = CstBaseNode {
+            kind: CstNodeKind::Equals,
+            meta: self.meta(),
+            span: self.span(),
+        };
+
+        cst.push(eq_cst_node);
+        self.sync();
+        if prop.kind == PropKind::FlagAttribute {
+            prop.kind = PropKind::ValueAttribute;
+        } else if prop.kind == PropKind::FlagDirective {
+            prop.kind = PropKind::ValueDirective;
+        }
+
+        self.append_spaces(cst);
+
+        let mut value_kind = None;
+        if self.inbound() {
+            value_kind = Some(self.peek(0).kind.clone());
+        }
+
+        let value_node = match value_kind {
+            Some(TokenKind::Unknown) => self.repair_unknown(),
+            Some(TokenKind::AttributeValueStatic) => self.repair_attribute_value_static(),
+            Some(TokenKind::AttributeValueExpr) => self.repair_attribute_value_expr(),
+            _ => self.repair_no_attribute_value(),
+        };
+
+        prop.value = Some(value_node.meta.content.to_string());
+        cst.push(value_node);
+
+        self.track = start;
+        prop.span = self.span();
+        prop.meta = self.meta();
+        self.sync();
     }
 }

@@ -1,6 +1,6 @@
-use crate::common::{Meta, Span};
+use crate::node::{Meta, Span};
 
-#[derive(Debug,PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 pub enum PropKind {
     FlagAttribute,
     ValueAttribute,
@@ -30,3 +30,4 @@ impl Prop {
         }
     }
 }
+

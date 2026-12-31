@@ -1,9 +1,6 @@
-use crate::{
-    CstBaseNode, CstNodeKind, Parser,
-    ast::{AstBaseNode, AstNodeKind},
-    common::Meta,
-    remidation::{DiagnosticCode, Remidation, RepairCode},
-};
+use crate::{DiagnosticCode, Parser, Remidation, RepairCode, node::{AstBaseNode, AstNodeKind, CstBaseNode, CstNodeKind, Meta, Prop}};
+
+
 
 impl Parser {
     pub(crate) fn repair_text_expr(&mut self) -> AstBaseNode {
@@ -241,5 +238,43 @@ impl Parser {
                 length: replacement_length,
             },
         }
+    }
+
+    pub(crate) fn repair_unknown_directive(&mut self, prop: &Prop) {
+        let original = prop.meta.content.clone();
+        let replacement = String::new();
+        let replacement_length = replacement.len();
+
+        let remediation = Remidation {
+            repair_code: RepairCode::RemoveDirective,
+            diagnostic_code: DiagnosticCode::UnknownDirective,
+            message: String::from("Unknown directive."),
+            offset: prop.meta.offset,
+            original_length: prop.meta.length,
+            original,
+            replacement,
+            replacement_length,
+        };
+
+        self.append_remidation(remediation);
+    }
+
+    pub(crate) fn repair_orphan_else(&mut self, prop: &Prop) {
+        let original = prop.meta.content.clone();
+        let replacement = String::new();
+        let replacement_length = replacement.len();
+
+        let remediation = Remidation {
+            repair_code: RepairCode::RemoveDirective,
+            diagnostic_code: DiagnosticCode::MissingPreviousIf,
+            message: String::from("Missing previous '.if'."),
+            offset: prop.meta.offset,
+            original_length: prop.meta.length,
+            original,
+            replacement,
+            replacement_length,
+        };
+
+        self.append_remidation(remediation);
     }
 }

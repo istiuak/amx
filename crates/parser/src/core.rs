@@ -1,10 +1,6 @@
 use lexer::Token;
 
-use crate::{
-    ast::{AstBlockNode, AstFragmentNode, AstNodeKind, AstRootNode, AstTagNode},
-    common::{Meta, Span},
-    remidation::Remidation,
-};
+use crate::{Remidation, node::{AstBlockNode, AstFragmentNode, AstNodeKind, AstRootNode, AstTagNode}};
 
 pub(crate) enum InsertMode {
     BlockStart,
@@ -39,26 +35,9 @@ impl Parser {
             cursor: 0,
             mode: InsertMode::BlockStart,
             root: AstRootNode {
-                block_start: AstBlockNode {
-                    kind: AstNodeKind::BlockStart,
-                    defer: true,
-                    meta: Meta::default(),
-                    span: Span::default(),
-                },
-
-                block_end: AstBlockNode {
-                    kind: AstNodeKind::BlockEnd,
-                    defer: true,
-                    meta: Meta::default(),
-                    span: Span::default(),
-                },
-                fragment: AstFragmentNode {
-                    defer: true,
-                    kind: AstNodeKind::Fragment,
-                    span: Span::default(),
-                    meta: Meta::default(),
-                    children: vec![],
-                },
+                block_start: AstBlockNode::default(AstNodeKind::BlockStart),
+                block_end: AstBlockNode::default(AstNodeKind::BlockEnd),
+                fragment: AstFragmentNode::default(),
             },
             stack: vec![],
             remidations: vec![],

@@ -1,8 +1,4 @@
-use crate::{
-    common::{Meta, Span},
-    cst::CstBaseNode,
-    prop::Prop,
-};
+use crate::node::{CstBaseNode, Meta, Prop, Span};
 
 #[derive(Debug)]
 pub enum AstNodeKind {
@@ -33,6 +29,19 @@ pub struct AstDeclarationNode {
     pub cst: Vec<CstBaseNode>,
 }
 
+impl AstDeclarationNode {
+    pub(crate) fn default() -> Self {
+        Self {
+            kind: AstNodeKind::Declaration,
+            name: String::from(""),
+            meta: Meta::default(),
+            span: Span::default(),
+            props: vec![],
+            cst: vec![],
+        }
+    }
+}
+
 #[derive(Debug)]
 pub struct AstTagNode {
     pub kind: AstNodeKind,
@@ -45,6 +54,23 @@ pub struct AstTagNode {
     pub open: Vec<CstBaseNode>,
     pub close: Vec<CstBaseNode>,
     pub children: Vec<AstChildNode>,
+}
+
+impl AstTagNode {
+    pub(crate) fn default() -> Self {
+        Self {
+            kind: AstNodeKind::Tag,
+            name: String::from(""),
+            component: false,
+            self_closing: false,
+            meta: Meta::default(),
+            span: Span::default(),
+            props: vec![],
+            open: vec![],
+            close: vec![],
+            children: vec![],
+        }
+    }
 }
 
 #[derive(Debug)]
@@ -64,12 +90,35 @@ pub struct AstFragmentNode {
     pub children: Vec<AstChildNode>,
 }
 
+impl AstFragmentNode {
+    pub(crate) fn default() -> Self {
+        Self {
+            defer: true,
+            kind: AstNodeKind::Fragment,
+            meta: Meta::default(),
+            span: Span::default(),
+            children: vec![],
+        }
+    }
+}
+
 #[derive(Debug)]
 pub struct AstBlockNode {
     pub defer: bool,
     pub kind: AstNodeKind,
     pub meta: Meta,
     pub span: Span,
+}
+
+impl AstBlockNode {
+    pub(crate) fn default(kind: AstNodeKind) -> Self {
+        Self {
+            defer: true,
+            kind,
+            meta: Meta::default(),
+            span: Span::default(),
+        }
+    }
 }
 
 #[derive(Debug)]

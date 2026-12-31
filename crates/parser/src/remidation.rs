@@ -3,7 +3,9 @@ pub enum DiagnosticCode {
     UnExpectedToken,
     MissingTagEnd,
     MissingCloseQuote,
-    MissingAttributeValue
+    MissingAttributeValue,
+    UnknownDirective,
+    MissingPreviousIf
 }
 
 pub enum RepairCode {
@@ -11,7 +13,8 @@ pub enum RepairCode {
     RemoveUnknown,
     InsertTagEnd,
     InsertCloseQuote,
-    InsertEmptyValue
+    InsertEmptyValue,
+    RemoveDirective
 }
 
 pub struct Remidation {

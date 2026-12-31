@@ -1,4 +1,4 @@
-use crate::common::{Meta, Span};
+use crate::node::{Meta, Span};
 
 #[derive(Debug)]
 pub enum CstNodeKind {
