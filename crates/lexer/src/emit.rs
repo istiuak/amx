@@ -75,7 +75,7 @@ impl<'a> Lexer<'a> {
     }
 
     pub(crate) fn tag(&mut self) {
-        while self.inbound() && self.is_identifier() {
+        while self.inbound() && self.is_tag_name() {
             self.advance(1);
         }
         self.emit(TokenKind::TagName);
@@ -91,7 +91,7 @@ impl<'a> Lexer<'a> {
             self.emit(TokenKind::Space);
         }
 
-        if self.is_identifier() {
+        if self.is_attribute_name() {
             self.state = State::Attribute;
         } else if self.is_tag_end() {
             self.state = State::TagEnd;
@@ -105,7 +105,7 @@ impl<'a> Lexer<'a> {
     }
 
     pub(crate) fn attribute(&mut self) {
-        while self.inbound() && self.is_identifier() {
+        while self.inbound() && self.is_attribute_name() {
             self.advance(1);
         }
 

@@ -10,19 +10,26 @@ impl<'a> Lexer<'a> {
     }
 
     pub(crate) fn is_opening_tag_start(&self) -> bool {
-        self.peek(0) == Char::LESS_THAN && Self::is_name_start(self.peek(1))
+        let code = self.peek(1);
+
+        self.peek(0) == Char::LESS_THAN
+            && (code.is_ascii_alphabetic() || code == Char::UNDERSCORE || code == Char::DOLLAR)
     }
 
     pub(crate) fn is_declaration_start(&self) -> bool {
+        let code = self.peek(2);
+
         self.peek(0) == Char::LESS_THAN
             && self.peek(1) == Char::EXCLAMATION_MARK
-            && Self::is_name_start(self.peek(2))
+            && (code.is_ascii_alphabetic() || code == Char::UNDERSCORE || code == Char::DOLLAR)
     }
 
     pub(crate) fn is_closing_tag_start(&self) -> bool {
+        let code = self.peek(2);
+
         self.peek(0) == Char::LESS_THAN
             && self.peek(1) == Char::SLASH
-            && Self::is_name_start(self.peek(2))
+            && (code.is_ascii_alphabetic() || code == Char::UNDERSCORE || code == Char::DOLLAR)
     }
 
     pub(crate) fn is_tag_end(&self) -> bool {
@@ -33,13 +40,25 @@ impl<'a> Lexer<'a> {
         self.peek(0) == Char::SLASH && self.peek(1) == Char::GREATER_THAN
     }
 
-    pub(crate) fn is_identifier(&self) -> bool {
+    pub(crate) fn is_tag_name(&self) -> bool {
         let code = self.peek(0);
 
-        Self::is_name_start(code)
-            || code.is_ascii_digit()
+        code.is_ascii_alphanumeric()
+            || code == Char::UNDERSCORE
+            || code == Char::DOLLAR
             || code == Char::MINUS
             || code == Char::DOT
+    }
+
+    pub(crate) fn is_attribute_name(&self) -> bool {
+        let code = self.peek(0);
+
+        code.is_ascii_alphanumeric()
+            || code == Char::UNDERSCORE
+            || code == Char::DOLLAR
+            || code == Char::MINUS
+            || code == Char::DOT
+            || (code == Char::COLON && self.peek(1) != Char::HASH)
     }
 
     pub(crate) fn is_space(&self) -> bool {
@@ -69,9 +88,5 @@ impl<'a> Lexer<'a> {
 
     pub(crate) fn is_expr_end(&self) -> bool {
         self.peek(0) == Char::CLOSE_PAREN
-    }
-
-    pub(crate) fn is_name_start(code: u8) -> bool {
-        code.is_ascii_alphabetic() || code == Char::UNDERSCORE || code == Char::DOLLAR
     }
 }

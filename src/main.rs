@@ -6,33 +6,17 @@ use parser::{Parser, log_remidations, log_tree, write_remidations, write_tree};
 
 fn main() -> io::Result<()> {
     let source = r#"#:
-    <!Doctype>
-        <div class="page" id="home">
-            <header class="top">
-                <h1>Welcome (user.name)</h1>
-                <img src="logo.png" alt="Logo" />
-            </header>
+        <div class="page">
+            <div .when=(owner !== null)>
+                Owner: (owner.name)
+            </div>
 
-            <main>
-                <span .when=(process.env.Show)>content</span>
-
-                <Card title="Profile" count=(items.length)>
-                    <p>You have (items.length) items</p>
-                    <input type="text" value=(user.email) disabled />
-                </Card>
-
-                <ul>
-                    <li>First</li>
-                    <li>Second</li>
-                    <li>(third.label)</li>
-                </ul>
-            </main>
-
-            <footer>
-                <a href="/about">About</a>
-                <br />
-            </footer>
-
+            <ul>
+                <li .each:user=(users) .when=(user.active)>
+                    <a href=(user.profile)>(user.name)</a>
+                </li>
+            </ul>
+        </div>
     :#
     "#;
 
