@@ -24,7 +24,7 @@ pub(crate) enum State {
 
 pub struct Lexer<'a> {
     pub(crate) state: State,
-    pub(crate) tokens: Vec<Token<'a>>,
+    pub(crate) tokens: Vec<Token>,
     pub(crate) cursor: usize,
     pub(crate) track: usize,
     pub(crate) source: &'a str,
@@ -46,7 +46,7 @@ impl<'a> Lexer<'a> {
         }
     }
 
-    pub fn from(mut self, position: usize) -> Vec<Token<'a>> {
+    pub fn from(mut self, position: usize) -> Vec<Token> {
         self.cursor = position;
         self.track = position;
         self.tokens.clear();

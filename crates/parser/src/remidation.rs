@@ -1,9 +1,17 @@
 pub enum DiagnosticCode {
     MissingCloseParen,
+    UnExpectedToken,
+    MissingTagEnd,
+    MissingCloseQuote,
+    MissingAttributeValue
 }
 
 pub enum RepairCode {
     InsertCloseParen,
+    RemoveUnknown,
+    InsertTagEnd,
+    InsertCloseQuote,
+    InsertEmptyValue
 }
 
 pub struct Remidation {

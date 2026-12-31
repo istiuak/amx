@@ -18,8 +18,8 @@ pub(crate) enum InsertMode {
     Complete,
 }
 
-pub struct Parser<'a> {
-    pub(crate) tokens: Vec<Token<'a>>,
+pub struct Parser {
+    pub(crate) tokens: Vec<Token>,
     pub(crate) length: usize,
     pub(crate) track: usize,
     pub(crate) cursor: usize,
@@ -29,8 +29,8 @@ pub struct Parser<'a> {
     pub(crate) remidations: Vec<Remidation>,
 }
 
-impl<'a> Parser<'a> {
-    pub fn new(tokens: Vec<Token<'a>>) -> Self {
+impl Parser {
+    pub fn new(tokens: Vec<Token>) -> Self {
         let length = tokens.len();
         Self {
             tokens,
@@ -42,33 +42,21 @@ impl<'a> Parser<'a> {
                 block_start: AstBlockNode {
                     kind: AstNodeKind::BlockStart,
                     defer: true,
-                    meta: Meta {
-                        offset: 0,
-                        length: 0,
-                        content: String::from(""),
-                    },
-                    span: Span { start: 0, end: 0 },
+                    meta: Meta::default(),
+                    span: Span::default(),
                 },
 
                 block_end: AstBlockNode {
                     kind: AstNodeKind::BlockEnd,
                     defer: true,
-                    meta: Meta {
-                        offset: 0,
-                        length: 0,
-                        content: String::from(""),
-                    },
-                    span: Span { start: 0, end: 0 },
+                    meta: Meta::default(),
+                    span: Span::default(),
                 },
                 fragment: AstFragmentNode {
                     defer: true,
                     kind: AstNodeKind::Fragment,
-                    span: Span { start: 0, end: 0 },
-                    meta: Meta {
-                        offset: 0,
-                        length: 0,
-                        content: String::from(""),
-                    },
+                    span: Span::default(),
+                    meta: Meta::default(),
                     children: vec![],
                 },
             },
@@ -83,10 +71,10 @@ impl<'a> Parser<'a> {
                 InsertMode::BlockStart => self.block_start(),
                 InsertMode::TextStatic => self.text_static(),
                 InsertMode::TextExpr => self.text_expr(),
-                InsertMode::Declaration => todo!(),
+                InsertMode::Declaration => self.declaration(),
                 InsertMode::OpenTag => todo!(),
                 InsertMode::CloseTag => todo!(),
-                InsertMode::Unknown => todo!(),
+                InsertMode::Unknown => panic!("Parser State Currepted"),
                 InsertMode::BlockEnd => self.block_end(),
                 InsertMode::Complete => break,
             }

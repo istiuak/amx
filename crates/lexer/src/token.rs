@@ -1,4 +1,4 @@
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub enum TokenKind {
     BlockStart,
     TextStatic,
@@ -19,15 +19,15 @@ pub enum TokenKind {
 }
 
 #[derive(Debug)]
-pub struct Token<'a> {
+pub struct Token {
     pub kind: TokenKind,
     pub start: usize,
     pub end: usize,
-    pub content: &'a str,
+    pub content: String,
 }
 
-impl<'a> Token<'a> {
-    pub fn new(kind: TokenKind, start: usize, end: usize, content: &'a str) -> Token {
+impl Token {
+    pub fn new(kind: TokenKind, start: usize, end: usize, content: String) -> Token {
         return Token {
             kind,
             start,

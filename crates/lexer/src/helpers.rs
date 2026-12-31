@@ -12,7 +12,7 @@ impl<'a> Lexer<'a> {
     }
 
     pub(crate) fn emit(&mut self, kind: TokenKind) {
-        let content = &self.source[self.track..self.cursor];
+        let content = self.source[self.track..self.cursor].to_string();
         let tok = Token::new(kind, self.track, self.cursor, content);
         self.tokens.push(tok);
         self.track = self.cursor;
