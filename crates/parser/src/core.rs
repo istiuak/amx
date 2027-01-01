@@ -60,6 +60,10 @@ impl Parser {
             }
         }
 
+        if self.root.block_end.defer {
+            self.repair_block_end();
+        }
+
         (self.root, self.remidations)
     }
 }

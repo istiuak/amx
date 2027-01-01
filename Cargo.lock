@@ -81,6 +81,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "emitter"
+version = "0.1.0"
+dependencies = [
+ "parser",
+]
+
+[[package]]
 name = "fastrand"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

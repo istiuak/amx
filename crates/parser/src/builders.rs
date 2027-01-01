@@ -80,7 +80,7 @@ impl Parser {
 
         self.repair_self_closing_tag_end(&mut node.cst);
         node.span = self.span_from(start);
-        node.meta = Self::computed_meta(&node.cst, &[], &[]);
+        node.meta = self.computed_meta(&node.cst, &[], &[]);
         let declaration = AstChildNode::Declaration(node);
         self.append_child(declaration);
         self.sync();
@@ -127,7 +127,7 @@ impl Parser {
 
         self.repair_self_closing_tag_end(&mut node.open);
         node.span = self.span_from(start);
-        node.meta = Self::computed_meta(&node.open, &node.children, &node.close);
+        node.meta = self.computed_meta(&node.open, &node.children, &node.close);
         if self.is_component(&node.name) {
             node.component = true;
         }
@@ -179,22 +179,14 @@ impl Parser {
 
         self.repair_tag_end(&mut node.close);
         node.span = self.span_from(node.span.start);
-        node.meta = Self::computed_meta(&node.open, &node.children, &node.close);
+        node.meta = self.computed_meta(&node.open, &node.children, &node.close);
         let tag = AstChildNode::Tag(node);
         self.append_child(tag);
         self.set_mode();
     }
 
     pub(crate) fn block_end(&mut self) {
-        while !self.stack.is_empty() {
-            let mut node = self.stack.pop().unwrap();
-            self.repair_unclosed_tag(&mut node);
-            node.span = self.span_from(node.span.start);
-            node.meta = Self::computed_meta(&node.open, &node.children, &node.close);
-            let tag = AstChildNode::Tag(node);
-            self.append_child(tag);
-        }
-
+        self.close_unclosed_tags();
         self.advance(1);
         self.root.block_end = AstBlockNode {
             defer: false,

@@ -28,8 +28,6 @@ impl Parser {
         }
     }
 
-
-
     pub(crate) fn meta(&self) -> Meta {
         if self.length == 0 {
             return Meta {
@@ -60,21 +58,25 @@ impl Parser {
     }
 
     pub(crate) fn set_mode(&mut self) {
-        let token = self.peek(0);
-        if token.kind == TokenKind::BlockStart {
-            self.mode = InsertMode::BlockStart
-        } else if token.kind == TokenKind::TextStatic {
-            self.mode = InsertMode::TextStatic
-        } else if token.kind == TokenKind::TextExpr {
-            self.mode = InsertMode::TextExpr
-        } else if token.kind == TokenKind::DeclarationStart {
-            self.mode = InsertMode::Declaration
-        } else if token.kind == TokenKind::OpeningTagStart {
-            self.mode = InsertMode::OpenTag
-        } else if token.kind == TokenKind::ClosingTagStart {
-            self.mode = InsertMode::CloseTag
-        } else if token.kind == TokenKind::BlockEnd {
-            self.mode = InsertMode::BlockEnd
+        if self.inbound() {
+            let token = self.peek(0);
+            if token.kind == TokenKind::BlockStart {
+                self.mode = InsertMode::BlockStart
+            } else if token.kind == TokenKind::TextStatic {
+                self.mode = InsertMode::TextStatic
+            } else if token.kind == TokenKind::TextExpr {
+                self.mode = InsertMode::TextExpr
+            } else if token.kind == TokenKind::DeclarationStart {
+                self.mode = InsertMode::Declaration
+            } else if token.kind == TokenKind::OpeningTagStart {
+                self.mode = InsertMode::OpenTag
+            } else if token.kind == TokenKind::ClosingTagStart {
+                self.mode = InsertMode::CloseTag
+            } else if token.kind == TokenKind::BlockEnd {
+                self.mode = InsertMode::BlockEnd
+            }
+        } else {
+            self.mode = InsertMode::Complete
         }
     }
 
@@ -108,11 +110,13 @@ impl Parser {
     }
 
     pub(crate) fn computed_meta(
+        &self,
         open: &[CstBaseNode],
         children: &[AstChildNode],
         close: &[CstBaseNode],
     ) -> Meta {
         let mut content = String::new();
+
         for node in open {
             content.push_str(&node.meta.content);
         }
@@ -125,10 +129,25 @@ impl Parser {
             content.push_str(&node.meta.content);
         }
 
+        let previous = &self.tokens[self.cursor - 1];
+        let source_end = previous.start + previous.content.len();
+        let offset = open[0].meta.offset;
+
         Meta {
-            offset: open[0].meta.offset,
-            length: content.len(),
+            offset,
+            length: source_end - offset,
             content,
+        }
+    }
+
+    pub(crate) fn close_unclosed_tags(&mut self) {
+        while !self.stack.is_empty() {
+            let mut node = self.stack.pop().unwrap();
+            self.repair_unclosed_tag(&mut node);
+            node.span = self.span_from(node.span.start);
+            node.meta = self.computed_meta(&node.open, &node.children, &node.close);
+            let tag = AstChildNode::Tag(node);
+            self.append_child(tag);
         }
     }
 }

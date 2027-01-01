@@ -1,14 +1,14 @@
-use lexer::TokenKind;
 use crate::{
-    AstBaseNode, AstNodeKind, AstTagNode, CstBaseNode, CstNodeKind, DiagnosticCode, Meta, Parser,
-    Remidation, RepairCode,
+    AstBaseNode, AstBlockNode, AstNodeKind, AstTagNode, CstBaseNode, CstNodeKind, DiagnosticCode,
+    Meta, Parser, Remidation, RepairCode,
 };
+use lexer::TokenKind;
 
 impl Parser {
     pub(crate) fn repair_text_expr(&mut self) -> AstBaseNode {
         self.advance(1);
         let span = self.span();
-        let meta = self.meta();
+        let mut meta = self.meta();
 
         if meta.content.ends_with(")") {
             return AstBaseNode {
@@ -18,10 +18,7 @@ impl Parser {
             };
         }
 
-        let offset = meta.offset;
-        let original_length = meta.length;
-        let original = meta.content;
-
+        let original = meta.content.clone();
         let mut replacement = original.clone();
         replacement.push(')');
         let replacement_length = replacement.len();
@@ -30,22 +27,19 @@ impl Parser {
             repair_code: RepairCode::InsertCloseParen,
             diagnostic_code: DiagnosticCode::MissingCloseParen,
             message: String::from("Missing Closing ')'"),
-            offset,
-            original_length,
+            offset: meta.offset,
+            original_length: meta.length,
             original,
             replacement: replacement.clone(),
             replacement_length,
         };
-
         self.append_remidation(remediation);
+
+        meta.content = replacement;
         AstBaseNode {
             kind: AstNodeKind::TextExpr,
             span,
-            meta: Meta {
-                offset,
-                content: replacement,
-                length: replacement_length,
-            },
+            meta,
         }
     }
 
@@ -65,7 +59,6 @@ impl Parser {
         self.append_remidation(remediation);
 
         cst_node.meta.content = String::new();
-        cst_node.meta.length = 0;
         cst_node
     }
 
@@ -101,7 +94,7 @@ impl Parser {
             meta: Meta {
                 offset,
                 content: replacement,
-                length: replacement_length,
+                length: 0,
             },
         });
     }
@@ -138,7 +131,7 @@ impl Parser {
             meta: Meta {
                 offset,
                 content: replacement,
-                length: replacement_length,
+                length: 0,
             },
         });
     }
@@ -151,9 +144,7 @@ impl Parser {
             return cst_node;
         }
 
-        let offset = cst_node.meta.offset;
-        let original_length = cst_node.meta.length;
-        let original = cst_node.meta.content;
+        let original = cst_node.meta.content.clone();
         let first = original.chars().next().unwrap_or_default();
 
         let mut replacement = original.clone();
@@ -164,17 +155,15 @@ impl Parser {
             repair_code: RepairCode::InsertCloseQuote,
             diagnostic_code: DiagnosticCode::MissingCloseQuote,
             message: format!("Missing Closing {first}"),
-            offset,
-            original_length,
+            offset: cst_node.meta.offset,
+            original_length: cst_node.meta.length,
             original,
             replacement: replacement.clone(),
             replacement_length,
         };
-
         self.append_remidation(remediation);
 
         cst_node.meta.content = replacement;
-        cst_node.meta.length = replacement_length;
         cst_node
     }
 
@@ -185,10 +174,7 @@ impl Parser {
             return cst_node;
         }
 
-        let offset = cst_node.meta.offset;
-        let original_length = cst_node.meta.length;
-        let original = cst_node.meta.content;
-
+        let original = cst_node.meta.content.clone();
         let mut replacement = original.clone();
         replacement.push(')');
         let replacement_length = replacement.len();
@@ -197,8 +183,8 @@ impl Parser {
             repair_code: RepairCode::InsertCloseParen,
             diagnostic_code: DiagnosticCode::MissingCloseParen,
             message: String::from("Missing Closing ')'"),
-            offset,
-            original_length,
+            offset: cst_node.meta.offset,
+            original_length: cst_node.meta.length,
             original,
             replacement: replacement.clone(),
             replacement_length,
@@ -206,7 +192,6 @@ impl Parser {
         self.append_remidation(remediation);
 
         cst_node.meta.content = replacement;
-        cst_node.meta.length = replacement_length;
         cst_node
     }
 
@@ -215,20 +200,19 @@ impl Parser {
         let previous = &self.tokens[self.cursor - 1];
         let offset = previous.start + previous.content.len();
 
-        let replacement = "\"\"".to_string();
+        let replacement = String::from("\"\"");
         let replacement_length = replacement.len();
 
         let remediation = Remidation {
             repair_code: RepairCode::InsertEmptyValue,
             diagnostic_code: DiagnosticCode::MissingAttributeValue,
-            message: "Missing attribute value.".to_string(),
+            message: String::from("Missing attribute value."),
             offset,
             original_length: 0,
             original: String::new(),
             replacement: replacement.clone(),
             replacement_length,
         };
-
         self.append_remidation(remediation);
 
         CstBaseNode {
@@ -237,7 +221,7 @@ impl Parser {
             meta: Meta {
                 offset,
                 content: replacement,
-                length: replacement_length,
+                length: 0,
             },
         }
     }
@@ -249,10 +233,7 @@ impl Parser {
             return cst_node;
         }
 
-        let offset = cst_node.meta.offset;
-        let original_length = cst_node.meta.length;
-        let original = cst_node.meta.content;
-
+        let original = cst_node.meta.content.clone();
         let replacement = name.to_string();
         let replacement_length = replacement.len();
 
@@ -260,8 +241,8 @@ impl Parser {
             repair_code: RepairCode::ReplaceClosingTagName,
             diagnostic_code: DiagnosticCode::MismatchedClosingTag,
             message: format!("Expected closing tag '</{name}>'."),
-            offset,
-            original_length,
+            offset: cst_node.meta.offset,
+            original_length: cst_node.meta.length,
             original,
             replacement: replacement.clone(),
             replacement_length,
@@ -269,7 +250,6 @@ impl Parser {
         self.append_remidation(remediation);
 
         cst_node.meta.content = replacement;
-        cst_node.meta.length = replacement_length;
         cst_node
     }
 
@@ -311,15 +291,16 @@ impl Parser {
             replacement: String::new(),
             replacement_length: 0,
         };
-
         self.append_remidation(remediation);
     }
 
     pub(crate) fn repair_unclosed_tag(&mut self, node: &mut AstTagNode) {
-        let offset = self.peek(0).start;
+        let previous = &self.tokens[self.cursor - 1];
+        let offset = previous.start + previous.content.len();
         let name = node.name.clone();
         let replacement = format!("</{name}>");
         let replacement_length = replacement.len();
+
         let remediation = Remidation {
             repair_code: RepairCode::InsertClosingTag,
             diagnostic_code: DiagnosticCode::MissingClosingTag,
@@ -331,24 +312,24 @@ impl Parser {
             replacement_length,
         };
         self.append_remidation(remediation);
+
         node.close.push(CstBaseNode {
             kind: CstNodeKind::ClosingTagStart,
             span: self.span(),
             meta: Meta {
                 offset,
                 content: String::from("</"),
-                length: 2,
+                length: 0,
             },
         });
 
-        let name_length = name.len();
         node.close.push(CstBaseNode {
             kind: CstNodeKind::TagName,
             span: self.span(),
             meta: Meta {
-                offset: offset + 2,
+                offset,
                 content: name,
-                length: name_length,
+                length: 0,
             },
         });
 
@@ -356,10 +337,42 @@ impl Parser {
             kind: CstNodeKind::TagEnd,
             span: self.span(),
             meta: Meta {
-                offset: offset + 2 + name_length,
+                offset,
                 content: String::from(">"),
-                length: 1,
+                length: 0,
             },
         });
+    }
+
+    pub(crate) fn repair_block_end(&mut self) {
+        self.close_unclosed_tags();
+
+        let previous = &self.tokens[self.cursor - 1];
+        let offset = previous.start + previous.content.len();
+        let replacement = String::from(":#");
+        let replacement_length = replacement.len();
+
+        let remediation = Remidation {
+            repair_code: RepairCode::InsertBlockEnd,
+            diagnostic_code: DiagnosticCode::MissingBlockEnd,
+            message: String::from("Missing ':#'."),
+            offset,
+            original_length: 0,
+            original: String::new(),
+            replacement: replacement.clone(),
+            replacement_length,
+        };
+        self.append_remidation(remediation);
+
+        self.root.block_end = AstBlockNode {
+            defer: false,
+            kind: AstNodeKind::BlockEnd,
+            meta: Meta {
+                offset,
+                content: replacement,
+                length: 0,
+            },
+            span: self.span(),
+        };
     }
 }

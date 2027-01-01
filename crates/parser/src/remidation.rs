@@ -10,6 +10,7 @@ pub enum DiagnosticCode {
     MismatchedClosingTag,
     StrayClosingTag,
     MissingClosingTag,
+    MissingBlockEnd,
 }
 
 #[derive(Debug, Serialize)]
@@ -22,6 +23,7 @@ pub enum RepairCode {
     ReplaceClosingTagName,
     RemoveStrayTag,
     InsertClosingTag,
+    InsertBlockEnd,
 }
 
 #[derive(Debug, Serialize)]
