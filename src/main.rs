@@ -1,5 +1,6 @@
 use std::io;
 
+use emitter::{Emitter, write_emit_output};
 use finder::Finder;
 use lexer::{Lexer, log_tokens, write_tokens};
 use parser::{Parser, log_remidations, log_tree, write_remidations, write_tree};
@@ -43,6 +44,12 @@ fn main() -> io::Result<()> {
 
     write_tree(&tree, "tree.json");
     write_remidations(&remidations, "remidations.json");
+
+
+    let output= Emitter::new(source, 0).emit(&tree);
+
+    write_emit_output(&output, "output.json");
+
 
     Ok(())
 }

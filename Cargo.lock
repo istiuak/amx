@@ -12,6 +12,7 @@ checksum = "683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923"
 name = "amx"
 version = "0.1.0"
 dependencies = [
+ "emitter",
  "finder",
  "lexer",
  "parser",
@@ -85,6 +86,8 @@ name = "emitter"
 version = "0.1.0"
 dependencies = [
  "parser",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
