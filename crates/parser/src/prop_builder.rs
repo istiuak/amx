@@ -14,7 +14,7 @@ impl Parser {
     ];
 
     pub(crate) fn set_prop_kind(prop: &mut Prop, node_kind: CstNodeKind) {
-        let is_directive = prop.key.starts_with('.');
+        let is_directive = prop.key.content.starts_with('.');
 
         if node_kind == CstNodeKind::AttributeValueStatic {
             prop.kind = if is_directive {
@@ -49,7 +49,7 @@ impl Parser {
 
         prop.span = attribute_name_cst_node.span.clone();
         prop.meta = attribute_name_cst_node.meta.clone();
-        prop.key = attribute_name_cst_node.meta.content.clone();
+        prop.key = attribute_name_cst_node.meta.clone();
         prop.value = None;
         Self::set_prop_kind(&mut prop, CstNodeKind::AttributeName);
         cst.push(attribute_name_cst_node);
@@ -90,22 +90,22 @@ impl Parser {
 
         if self.inbound() && self.peek(0).kind == TokenKind::AttributeValueStatic {
             let cst_node = self.repair_attribute_value_static();
-            prop.value = Some(cst_node.meta.content.to_string());
+            prop.value = Some(cst_node.meta.clone());
             Self::set_prop_kind(prop, CstNodeKind::AttributeValueStatic);
             cst.push(cst_node);
         } else if self.inbound() && self.peek(0).kind == TokenKind::AttributeValueExpr {
             let cst_node = self.repair_attribute_value_expr();
-            prop.value = Some(cst_node.meta.content.to_string());
+            prop.value = Some(cst_node.meta.clone());
             Self::set_prop_kind(prop, CstNodeKind::AttributeValueExpr);
             cst.push(cst_node);
         } else if self.inbound() && self.peek(0).kind == TokenKind::Unknown {
             let cst_node = self.repair_unknown_attribute_value();
-            prop.value = Some(cst_node.meta.content.to_string());
+            prop.value = Some(cst_node.meta.clone());
             Self::set_prop_kind(prop, CstNodeKind::AttributeValueStatic);
             cst.push(cst_node);
         } else {
             let cst_node = self.repair_no_attribute_value();
-            prop.value = Some(cst_node.meta.content.to_string());
+            prop.value = Some(cst_node.meta.clone());
             Self::set_prop_kind(prop, CstNodeKind::AttributeValueStatic);
             cst.push(cst_node);
         }
@@ -122,10 +122,11 @@ impl Parser {
         props: &[Prop],
         nodes: &mut [CstBaseNode],
     ) -> bool {
-        let lower_case_key = prop.key.to_ascii_lowercase();
+        let lower_case_key = prop.key.content.to_ascii_lowercase();
         let mut valid_prop = true;
 
-        if prop.key.starts_with('.') && !Self::DIRECTIVES.contains(&lower_case_key.as_str()) {
+        if prop.key.content.starts_with('.') && !Self::DIRECTIVES.contains(&lower_case_key.as_str())
+        {
             self.empty_cst_nodes_content(nodes);
             self.repair_unknown_directive(prop);
             valid_prop = false;
@@ -153,7 +154,7 @@ impl Parser {
 
         if Self::DIRECTIVES.contains(&lower_case_key.as_str())
             && props.iter().any(|existing| {
-                Self::DIRECTIVES.contains(&existing.key.to_ascii_lowercase().as_str())
+                Self::DIRECTIVES.contains(&existing.key.content.to_ascii_lowercase().as_str())
             })
         {
             self.empty_cst_nodes_content(nodes);
@@ -164,8 +165,8 @@ impl Parser {
         if lower_case_key == ".else" || lower_case_key == ".elseif" {
             let follows_if = self.previous_element().is_some_and(|tag| {
                 tag.props.iter().any(|previous| {
-                    previous.key.to_ascii_lowercase() == ".if"
-                        || previous.key.to_ascii_lowercase() == ".elseif"
+                    previous.key.content.to_ascii_lowercase() == ".if"
+                        || previous.key.content.to_ascii_lowercase() == ".elseif"
                 })
             });
 

@@ -13,7 +13,7 @@ fn main() -> io::Result<()> {
 
             <ul>
                 <li .for=(let user in users) .elseif=(test)>
-                    <a href:data?$^^&sdf=(user.profile)>(user.name)</a>
+                    <a href=(user.profile)>(user.name)</a>
                 </li>
             </ul>
         </div>
@@ -29,20 +29,20 @@ fn main() -> io::Result<()> {
     };
 
     let start = usize::try_from(position).expect("failed To Cast");
-    let mut lexer = Lexer::new(source, finder);
+    let lexer = Lexer::new(source, finder);
     let tokens = lexer.from(start);
 
-    log_tokens(&tokens);
+    // log_tokens(&tokens);
     write_tokens(&tokens, "tokens.json");
 
     let parser = Parser::new(tokens);
     let (tree, remidations) = parser.generate_tree();
 
-    log_tree(&tree);
-    log_remidations(&remidations);
+    // log_tree(&tree);
+    // log_remidations(&remidations);
 
-    write_tree(&tree, "tree.json")?;
-    write_remidations(&remidations, "remidations.json")?;
+    write_tree(&tree, "tree.json");
+    write_remidations(&remidations, "remidations.json");
 
     Ok(())
 }

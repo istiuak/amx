@@ -409,7 +409,7 @@ impl Parser {
         let remediation = Remidation {
             repair_code: RepairCode::RemoveUnknownDirective,
             diagnostic_code: DiagnosticCode::UnknownDirective,
-            message: format!("Unknown directive '{}'.", prop.key),
+            message: format!("Unknown directive '{}'.", prop.key.content),
             offset: prop.meta.offset,
             original_length: prop.meta.length,
             original: prop.meta.content.clone(),
@@ -423,7 +423,7 @@ impl Parser {
         let remediation = Remidation {
             repair_code: RepairCode::RemoveEventHandler,
             diagnostic_code: DiagnosticCode::EventHandlerNotAllowed,
-            message: format!("Event handler '{}' is not allowed.", prop.key),
+            message: format!("Event handler '{}' is not allowed.", prop.key.content),
             offset: prop.meta.offset,
             original_length: prop.meta.length,
             original: prop.meta.content.clone(),

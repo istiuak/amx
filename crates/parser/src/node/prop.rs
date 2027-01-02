@@ -17,8 +17,8 @@ pub struct Prop {
     pub kind: PropKind,
     pub span: Span,
     pub meta: Meta,
-    pub key: String,
-    pub value: Option<String>,
+    pub key: Meta,
+    pub value: Option<Meta>,
 }
 
 impl Prop {
@@ -27,7 +27,7 @@ impl Prop {
             kind: PropKind::FlagAttribute,
             span: Span::default(),
             meta: Meta::default(),
-            key: String::from(""),
+            key: Meta::default(),
             value: None,
         }
     }
