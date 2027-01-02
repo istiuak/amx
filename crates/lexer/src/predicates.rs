@@ -58,7 +58,6 @@ impl<'a> Lexer<'a> {
             || code == Char::DOLLAR
             || code == Char::MINUS
             || code == Char::DOT
-            || (code == Char::COLON && self.peek(1) != Char::HASH)
     }
 
     pub(crate) fn is_space(&self) -> bool {

@@ -2,7 +2,7 @@ use serde::Serialize;
 
 use crate::{Meta, Span};
 
-#[derive(Debug,PartialEq, Eq,Serialize)]
+#[derive(Debug, PartialEq, Eq, Serialize)]
 pub enum CstNodeKind {
     DeclarationStart,
     OpeningTagStart,
@@ -18,7 +18,7 @@ pub enum CstNodeKind {
     SelfClosing,
 }
 
-#[derive(Debug,Serialize)]
+#[derive(Debug, Serialize)]
 pub struct CstBaseNode {
     pub kind: CstNodeKind,
     pub span: Span,

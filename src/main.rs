@@ -7,17 +7,18 @@ use parser::{Parser, log_remidations, log_tree, write_remidations, write_tree};
 fn main() -> io::Result<()> {
     let source = r#"#:
         <div class="page">
-            <div .when=(owner !== null)>
+            <div .if=(owner !== null)>
                 Owner: (owner.name)
             </div>
 
             <ul>
-                <li .each:user=(users) .when=(user.active)>
-                    <a href=(user.profile)>(user.name)</a>
+                <li .for=(let user in users) .elseif=(test)>
+                    <a href:data?$^^&sdf=(user.profile)>(user.name)</a>
                 </li>
             </ul>
         </div>
-    :#
+
+        :#
     "#;
 
     let finder = Finder::new(source);

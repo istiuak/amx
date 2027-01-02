@@ -5,9 +5,11 @@ use crate::{Meta, Span};
 #[derive(Debug, PartialEq, Eq, Serialize)]
 pub enum PropKind {
     FlagAttribute,
-    ValueAttribute,
+    StaticValueAttribute,
+    ExprValueAttribute,
     FlagDirective,
-    ValueDirective,
+    StaticValueDirective,
+    ExprValueDirective,
 }
 
 #[derive(Debug, Serialize)]
@@ -16,7 +18,6 @@ pub struct Prop {
     pub span: Span,
     pub meta: Meta,
     pub key: String,
-    pub name: String,
     pub value: Option<String>,
 }
 
@@ -27,7 +28,6 @@ impl Prop {
             span: Span::default(),
             meta: Meta::default(),
             key: String::from(""),
-            name: String::from(""),
             value: None,
         }
     }

@@ -1,4 +1,6 @@
-use crate::{AstChildNode, CstBaseNode, CstNodeKind, InsertMode, Meta, Parser, Remidation, Span};
+use crate::{
+    AstChildNode, AstTagNode, CstBaseNode, CstNodeKind, InsertMode, Meta, Parser, Remidation, Span,
+};
 use lexer::{Token, TokenKind};
 
 impl Parser {
@@ -105,8 +107,32 @@ impl Parser {
         }
     }
 
+    pub(crate) fn previous_element(&self) -> Option<&AstTagNode> {
+        let siblings = match self.stack.last() {
+            Some(parent) => &parent.children,
+            None => &self.root.nodes,
+        };
+
+        let previous = siblings
+            .iter()
+            .rev()
+            .find(|child| !child.content().trim().is_empty());
+
+        let Some(AstChildNode::Tag(tag)) = previous else {
+            return None;
+        };
+
+        Some(tag)
+    }
+
     pub(crate) fn append_remidation(&mut self, remidation: Remidation) {
         self.remidations.push(remidation);
+    }
+
+    pub(crate) fn empty_cst_nodes_content(&mut self, nodes: &mut [CstBaseNode]) {
+        for node in nodes {
+            node.meta.content = String::from("");
+        }
     }
 
     pub(crate) fn computed_meta(

@@ -5,12 +5,17 @@ pub enum DiagnosticCode {
     MissingCloseParen,
     UnExpectedToken,
     MissingTagEnd,
-    MissingCloseQuote,
-    MissingAttributeValue,
-    MismatchedClosingTag,
     StrayClosingTag,
+    MismatchedClosingTag,
     MissingClosingTag,
     MissingBlockEnd,
+
+    MissingCloseQuote,
+    UnquotedAttributeValue,
+    MissingAttributeValue,
+    UnknownDirective,
+    EventHandlerNotAllowed,
+    InvalidDirective,
 }
 
 #[derive(Debug, Serialize)]
@@ -18,12 +23,17 @@ pub enum RepairCode {
     InsertCloseParen,
     RemoveUnknown,
     InsertTagEnd,
-    InsertCloseQuote,
-    InsertEmptyValue,
-    ReplaceClosingTagName,
     RemoveStrayTag,
+    ReplaceClosingTagName,
     InsertClosingTag,
     InsertBlockEnd,
+
+    InsertCloseQuote,
+    ReplaceUnquotedValue,
+    InsertEmptyValue,
+    RemoveUnknownDirective,
+    RemoveEventHandler,
+    RemoveInvalidDirective,
 }
 
 #[derive(Debug, Serialize)]

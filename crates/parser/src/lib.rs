@@ -1,9 +1,9 @@
-mod builder_helpers;
-mod builders;
 mod common_helpers;
 mod core;
 mod logger;
 mod node;
+mod node_builder;
+mod prop_builder;
 mod remidation;
 mod repair;
 

@@ -1,9 +1,6 @@
 use lexer::Token;
 
-use crate::{
-    Remidation,
-    node::{AstBlockNode, AstNodeKind, AstRootNode, AstTagNode},
-};
+use crate::{AstBlockNode, AstNodeKind, AstRootNode, AstTagNode, Remidation};
 
 pub enum InsertMode {
     BlockStart,
